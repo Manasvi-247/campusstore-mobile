@@ -13,8 +13,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Palette } from '@/constants/palette';
+import { Palette, ThemeColors } from '@/constants/palette';
 import { Catalog, Product } from '@/data/catalog';
+import { useAppTheme } from '@/theme/AppTheme';
 
 type ProductSheetProps = {
   product: Product | null;
@@ -29,6 +30,8 @@ type MiniCardProps = {
 };
 
 function MiniCard({ product, onPress }: MiniCardProps) {
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <Pressable
       style={styles.miniCard}
@@ -47,6 +50,8 @@ function MiniCard({ product, onPress }: MiniCardProps) {
 }
 
 export default function ProductSheet({ product, catalog, onSelect, onClose }: ProductSheetProps) {
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const fullHeight = windowHeight - insets.top - 8;
@@ -264,212 +269,221 @@ export default function ProductSheet({ product, catalog, onSelect, onClose }: Pr
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
-  },
-  backdropPress: {
-    flex: 1,
-  },
-  sheet: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: Palette.ink,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderTopWidth: 1,
-    borderColor: Palette.inkLine,
-    overflow: 'hidden',
-  },
-  handleArea: {
-    alignItems: 'center',
-    paddingTop: 10,
-    paddingBottom: 8,
-  },
-  handle: {
-    width: 44,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: Palette.muted,
-  },
-  hint: {
-    color: Palette.muted,
-    fontSize: 11,
-    fontWeight: '600',
-    marginTop: 6,
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 24,
-  },
-  imageTile: {
-    height: 220,
-    borderRadius: 22,
-    backgroundColor: Palette.white,
-    overflow: 'hidden',
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-  },
-  label: {
-    color: Palette.lime,
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 1,
-    marginTop: 16,
-  },
-  name: {
-    color: Palette.white,
-    fontSize: 24,
-    fontWeight: '900',
-    letterSpacing: -0.5,
-    marginTop: 4,
-  },
-  quantity: {
-    color: Palette.muted,
-    fontSize: 14,
-    marginTop: 4,
-  },
-  deliveryPill: {
-    alignSelf: 'flex-start',
-    backgroundColor: Palette.purple,
-    borderRadius: 999,
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-    marginTop: 12,
-    transform: [{ rotate: '-2deg' }],
-  },
-  deliveryText: {
-    color: Palette.ink,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  description: {
-    color: '#D4D4D4',
-    fontSize: 15,
-    lineHeight: 22,
-    marginTop: 14,
-  },
-  sectionTitle: {
-    color: Palette.white,
-    fontSize: 18,
-    fontWeight: '900',
-    marginTop: 24,
-    marginBottom: 10,
-  },
-  detailsCard: {
-    backgroundColor: Palette.inkSoft,
-    borderRadius: 18,
-    paddingHorizontal: 16,
-  },
-  detailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Palette.inkLine,
-  },
-  detailRowLast: {
-    borderBottomWidth: 0,
-  },
-  detailKey: {
-    color: Palette.muted,
-    fontSize: 14,
-  },
-  detailValue: {
-    color: Palette.white,
-    fontSize: 14,
-    fontWeight: '700',
-    flexShrink: 1,
-    textAlign: 'right',
-    marginLeft: 12,
-  },
-  tagRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 14,
-  },
-  tag: {
-    backgroundColor: Palette.inkSoft,
-    borderRadius: 999,
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    marginRight: 6,
-    marginBottom: 6,
-  },
-  tagText: {
-    color: Palette.purple,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  miniStrip: {
-    marginHorizontal: -20,
-    paddingLeft: 20,
-  },
-  miniCard: {
-    width: 120,
-    backgroundColor: Palette.inkSoft,
-    borderRadius: 16,
-    padding: 8,
-    marginRight: 10,
-  },
-  miniImageTile: {
-    height: 90,
-    borderRadius: 12,
-    backgroundColor: Palette.white,
-    overflow: 'hidden',
-  },
-  miniName: {
-    color: Palette.white,
-    fontSize: 13,
-    fontWeight: '700',
-    marginTop: 6,
-    minHeight: 34,
-  },
-  miniPrice: {
-    color: Palette.lime,
-    fontSize: 14,
-    fontWeight: '900',
-    marginTop: 2,
-  },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: Palette.inkLine,
-    backgroundColor: Palette.ink,
-  },
-  footerPrice: {
-    color: Palette.white,
-    fontSize: 26,
-    fontWeight: '900',
-  },
-  footerQuantity: {
-    color: Palette.muted,
-    fontSize: 12,
-  },
-  addButton: {
-    backgroundColor: Palette.lime,
-    borderRadius: 999,
-    paddingVertical: 14,
-    paddingHorizontal: 32,
-  },
-  addButtonDone: {
-    backgroundColor: Palette.purple,
-  },
-  addText: {
-    color: Palette.ink,
-    fontSize: 16,
-    fontWeight: '900',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    backdrop: {
+      ...StyleSheet.absoluteFill,
+      backgroundColor: colors.overlay,
+    },
+    backdropPress: {
+      flex: 1,
+    },
+    sheet: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: colors.background,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      borderTopWidth: 1,
+      borderColor: colors.line,
+      overflow: 'hidden',
+    },
+    handleArea: {
+      alignItems: 'center',
+      paddingTop: 10,
+      paddingBottom: 8,
+    },
+    handle: {
+      width: 44,
+      height: 5,
+      borderRadius: 3,
+      backgroundColor: colors.textMuted,
+    },
+    hint: {
+      color: colors.textMuted,
+      fontSize: 11,
+      fontWeight: '600',
+      marginTop: 6,
+    },
+    scroll: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingHorizontal: 20,
+      paddingBottom: 24,
+    },
+    imageTile: {
+      height: 220,
+      borderRadius: 22,
+      backgroundColor: Palette.white,
+      overflow: 'hidden',
+    },
+    image: {
+      width: '100%',
+      height: '100%',
+    },
+    label: {
+      color: colors.accentText,
+      fontSize: 12,
+      fontWeight: '800',
+      letterSpacing: 1,
+      marginTop: 16,
+    },
+    name: {
+      color: colors.text,
+      fontSize: 24,
+      fontWeight: '900',
+      letterSpacing: -0.5,
+      marginTop: 4,
+    },
+    quantity: {
+      color: colors.textMuted,
+      fontSize: 14,
+      marginTop: 4,
+    },
+    deliveryPill: {
+      alignSelf: 'flex-start',
+      backgroundColor: Palette.purple,
+      borderRadius: 999,
+      paddingVertical: 5,
+      paddingHorizontal: 12,
+      marginTop: 12,
+      transform: [{ rotate: '-2deg' }],
+    },
+    deliveryText: {
+      color: Palette.ink,
+      fontSize: 12,
+      fontWeight: '800',
+    },
+    description: {
+      color: colors.textBody,
+      fontSize: 15,
+      lineHeight: 22,
+      marginTop: 14,
+    },
+    sectionTitle: {
+      color: colors.text,
+      fontSize: 18,
+      fontWeight: '900',
+      marginTop: 24,
+      marginBottom: 10,
+    },
+    detailsCard: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: 18,
+      paddingHorizontal: 16,
+    },
+    detailRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.line,
+    },
+    detailRowLast: {
+      borderBottomWidth: 0,
+    },
+    detailKey: {
+      color: colors.textMuted,
+      fontSize: 14,
+    },
+    detailValue: {
+      color: colors.text,
+      fontSize: 14,
+      fontWeight: '700',
+      flexShrink: 1,
+      textAlign: 'right',
+      marginLeft: 12,
+    },
+    tagRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      marginTop: 14,
+    },
+    tag: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: 999,
+      paddingVertical: 4,
+      paddingHorizontal: 10,
+      marginRight: 6,
+      marginBottom: 6,
+    },
+    tagText: {
+      color: colors.tagText,
+      fontSize: 12,
+      fontWeight: '700',
+    },
+    miniStrip: {
+      marginHorizontal: -20,
+      paddingLeft: 20,
+    },
+    miniCard: {
+      width: 120,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: 16,
+      padding: 8,
+      marginRight: 10,
+    },
+    miniImageTile: {
+      height: 90,
+      borderRadius: 12,
+      backgroundColor: Palette.white,
+      overflow: 'hidden',
+    },
+    miniName: {
+      color: colors.text,
+      fontSize: 13,
+      lineHeight: 17,
+      fontWeight: '700',
+      marginTop: 6,
+      height: 34,
+      overflow: 'hidden',
+    },
+    miniPrice: {
+      color: colors.accentText,
+      fontSize: 14,
+      fontWeight: '900',
+      marginTop: 2,
+    },
+    footer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 20,
+      paddingTop: 14,
+      borderTopWidth: 1,
+      borderTopColor: colors.line,
+      backgroundColor: colors.background,
+    },
+    footerPrice: {
+      color: colors.text,
+      fontSize: 26,
+      fontWeight: '900',
+    },
+    footerQuantity: {
+      color: colors.textMuted,
+      fontSize: 12,
+    },
+    addButton: {
+      backgroundColor: Palette.lime,
+      borderRadius: 999,
+      paddingVertical: 14,
+      paddingHorizontal: 32,
+    },
+    addButtonDone: {
+      backgroundColor: Palette.purple,
+    },
+    addText: {
+      color: Palette.ink,
+      fontSize: 16,
+      fontWeight: '900',
+    },
+  });

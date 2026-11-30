@@ -56,7 +56,9 @@ It holds 6 categories and 42 products: Late Night Snacks, Drinks & Chai, Station
 
 ## Design
 
-Dark, sticker style UI built on four colors.
+Sticker style UI built on four colors, with a light and a dark theme. The app follows the phone's appearance setting, and the sun or moon button in the Home header switches between them. Both palettes live in `src/constants/palette.ts`, and `src/theme/AppTheme.tsx` shares the current theme with every screen.
+
+Cat stickers bring the personality: a confused cat next to the headline, a cat pointing at its watch on the "Late for class?" card, a snacking cat on Fresh Drops, and a cat with an empty wallet on the Cart tab, which shows a "Coming soon" page until the real cart is built.
 
 | | Color | Used for |
 | :---: | --- | --- |
@@ -84,6 +86,7 @@ src/
     _layout.tsx        root layout, dark theme
     index.tsx          Home screen
     explore.tsx        Explore tab
+    cart.tsx           Cart tab, coming soon page
   components/
     app-tabs.tsx       native tab bar
     app-tabs.web.tsx   web tab bar
@@ -92,7 +95,10 @@ src/
   data/
     catalog.ts         Category and Product types, API URL
   constants/
-    palette.ts         brand colors
+    palette.ts         brand colors, light and dark themes
+  theme/
+    AppTheme.tsx       theme provider and toggle
+assets/images/stickers/  cat stickers
 docs/
   screenshots/
 db.json                categories and products
@@ -110,4 +116,5 @@ db.json                categories and products
 
 - Packet photos of branded snacks and drinks come from [Open Food Facts](https://world.openfoodfacts.org), licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - Stationery, study gear, bottle and room photos come from [Unsplash](https://unsplash.com) under the Unsplash License.
+- Cat stickers are popular meme images, cut out and given a sticker border for this project.
 - Product names and brands belong to their owners. This is a student project with sample prices.

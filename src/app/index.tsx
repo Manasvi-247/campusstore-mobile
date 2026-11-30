@@ -1,14 +1,19 @@
 import { StatusBar } from 'expo-status-bar';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useMemo } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import TrendingStrip from '@/components/TrendingStrip';
-import { Palette } from '@/constants/palette';
+import { Palette, ThemeColors } from '@/constants/palette';
+import { useAppTheme } from '@/theme/AppTheme';
 
 export default function HomeScreen() {
+  const { scheme, colors, toggleScheme } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <StatusBar style="light" />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
 
       <View style={styles.topBar}>
         <View style={styles.avatar}>
@@ -18,9 +23,13 @@ export default function HomeScreen() {
           <Text style={styles.appName}>CampusStore</Text>
           <Text style={styles.tagline}>Ready for your next class</Text>
         </View>
-        <View style={styles.iconButton}>
-          <Text style={styles.iconText}>≡</Text>
-        </View>
+        <Pressable
+          style={styles.iconButton}
+          onPress={toggleScheme}
+          accessibilityRole="button"
+          accessibilityLabel={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+          <Text style={styles.iconText}>{scheme === 'dark' ? '☀' : '☾'}</Text>
+        </Pressable>
       </View>
 
       <ScrollView
@@ -39,16 +48,25 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <Text style={styles.headline}>
-          What do you{'\n'}need for{'\n'}class <Text style={styles.headlineAccent}>today?</Text>
-        </Text>
+        <View style={styles.headlineRow}>
+          <Text style={styles.headline}>
+            What do{'\n'}you need{'\n'}for class{'\n'}
+            <Text style={styles.headlineAccent}>today?</Text>
+          </Text>
+          <Image
+            source={require('@/assets/images/stickers/cat-question.png')}
+            style={styles.questionCat}
+            resizeMode="contain"
+            accessibilityLabel="Confused cat sticker"
+          />
+        </View>
 
         <View style={styles.searchBox}>
           <Text style={styles.searchIcon}>⌕</Text>
           <TextInput
             style={styles.searchInput}
             placeholder="Search pens, snacks, bottles, lamps..."
-            placeholderTextColor={Palette.muted}
+            placeholderTextColor="#8A8A8A"
             returnKeyType="search"
           />
         </View>
@@ -87,6 +105,19 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        <View style={styles.lateCard}>
+          <View style={styles.lateTextBlock}>
+            <Text style={styles.lateTitle}>LATE FOR{'\n'}CLASS?</Text>
+            <Text style={styles.lateText}>Order now, grab it at{'\n'}Gate 2 in 15 minutes</Text>
+          </View>
+          <Image
+            source={require('@/assets/images/stickers/cat-watch.png')}
+            style={styles.watchCat}
+            resizeMode="contain"
+            accessibilityLabel="Cat pointing at a watch sticker"
+          />
+        </View>
+
         <TrendingStrip />
 
         <View style={styles.sectionHeader}>
@@ -104,14 +135,20 @@ export default function HomeScreen() {
         <View style={styles.promoCard}>
           <View style={styles.promoTextBlock}>
             <Text style={styles.promoTitle}>FRESH{'\n'}DROPS</Text>
-            <Text style={styles.promoText}>New campus picks{'\n'}every Monday morning</Text>
+            <Text style={styles.promoText}>New snacks every{'\n'}Monday morning</Text>
           </View>
-          <View style={styles.promoSticker}>
-            <Text style={styles.promoStickerText}>SMALL{'\n'}STEPS{'\n'}BIG{'\n'}GRADES</Text>
-          </View>
+          <Image
+            source={require('@/assets/images/stickers/cat-snack.png')}
+            style={styles.snackCat}
+            resizeMode="contain"
+            accessibilityLabel="Cat licking its lips next to a chocolate sticker"
+          />
         </View>
 
         <View style={styles.footerRow}>
+          <View style={styles.footerSticker}>
+            <Text style={styles.footerStickerText}>SMALL{'\n'}STEPS{'\n'}BIG{'\n'}GRADES</Text>
+          </View>
           <Text style={styles.footerText}>START YOUR{'\n'}SEMESTER</Text>
           <Text style={styles.footerArrow}>⟶</Text>
         </View>
@@ -120,330 +157,388 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Palette.ink,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    paddingBottom: 12,
-  },
-  avatar: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: Palette.purple,
-    borderWidth: 2,
-    borderColor: Palette.lime,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    color: Palette.ink,
-    fontSize: 16,
-    fontWeight: '900',
-  },
-  brandBlock: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  appName: {
-    color: Palette.white,
-    fontSize: 20,
-    fontWeight: '900',
-    letterSpacing: -0.5,
-  },
-  tagline: {
-    color: Palette.muted,
-    fontSize: 13,
-    marginTop: 2,
-  },
-  iconButton: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: Palette.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconText: {
-    color: Palette.ink,
-    fontSize: 22,
-    fontWeight: '700',
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 120,
-  },
-  locationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  locationPill: {
-    flex: 1,
-    backgroundColor: Palette.inkSoft,
-    borderWidth: 1,
-    borderColor: Palette.inkLine,
-    borderRadius: 16,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginRight: 10,
-  },
-  locationLabel: {
-    color: Palette.lime,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
-  locationText: {
-    color: Palette.white,
-    fontSize: 14,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  locationSub: {
-    color: Palette.muted,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  openPill: {
-    backgroundColor: Palette.lime,
-    borderRadius: 999,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    transform: [{ rotate: '-4deg' }],
-  },
-  openText: {
-    color: Palette.ink,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  headline: {
-    color: Palette.white,
-    fontSize: 40,
-    lineHeight: 44,
-    fontWeight: '900',
-    letterSpacing: -1.5,
-    marginTop: 28,
-  },
-  headlineAccent: {
-    color: Palette.purple,
-    fontStyle: 'italic',
-  },
-  searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Palette.white,
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    marginTop: 24,
-    height: 56,
-  },
-  searchIcon: {
-    color: Palette.ink,
-    fontSize: 22,
-    marginRight: 8,
-  },
-  searchInput: {
-    flex: 1,
-    color: Palette.ink,
-    fontSize: 16,
-    height: '100%',
-  },
-  heroWrap: {
-    marginTop: 32,
-    marginBottom: 8,
-  },
-  heroShadow: {
-    position: 'absolute',
-    top: 10,
-    left: 8,
-    right: -4,
-    bottom: -10,
-    backgroundColor: Palette.purple,
-    borderRadius: 24,
-    transform: [{ rotate: '3deg' }],
-  },
-  heroCard: {
-    backgroundColor: Palette.lime,
-    borderRadius: 24,
-    padding: 18,
-    transform: [{ rotate: '-2deg' }],
-  },
-  heroTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-  },
-  heroSticker: {
-    backgroundColor: Palette.purple,
-    borderRadius: 6,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    transform: [{ rotate: '-8deg' }],
-  },
-  heroStickerText: {
-    color: Palette.ink,
-    fontSize: 12,
-    fontWeight: '900',
-    lineHeight: 14,
-  },
-  smiley: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: Palette.white,
-    borderWidth: 2,
-    borderColor: Palette.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ rotate: '90deg' }],
-  },
-  smileyText: {
-    color: Palette.ink,
-    fontSize: 18,
-    fontWeight: '900',
-  },
-  heroTitle: {
-    color: Palette.ink,
-    fontSize: 64,
-    fontWeight: '900',
-    letterSpacing: -3,
-    marginTop: 14,
-  },
-  heroBottomRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    marginTop: 6,
-  },
-  heroFooter: {
-    color: Palette.ink,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  heroBadge: {
-    color: Palette.ink,
-    fontSize: 20,
-    fontWeight: '900',
-    fontStyle: 'italic',
-  },
-  infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 28,
-  },
-  infoTile: {
-    flex: 1,
-    backgroundColor: Palette.white,
-    borderRadius: 18,
-    paddingVertical: 14,
-    marginHorizontal: 4,
-    alignItems: 'center',
-  },
-  infoValue: {
-    color: Palette.ink,
-    fontSize: 16,
-    fontWeight: '900',
-  },
-  infoLabel: {
-    color: '#5C5C5C',
-    fontSize: 12,
-    marginTop: 4,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 36,
-  },
-  sectionTitle: {
-    color: Palette.white,
-    fontSize: 26,
-    fontWeight: '900',
-    letterSpacing: -0.8,
-  },
-  sectionTag: {
-    backgroundColor: Palette.purple,
-    borderRadius: 6,
-    paddingVertical: 3,
-    paddingHorizontal: 8,
-    marginLeft: 10,
-    transform: [{ rotate: '6deg' }],
-  },
-  sectionTagText: {
-    color: Palette.ink,
-    fontSize: 11,
-    fontWeight: '900',
-  },
-  sectionIntro: {
-    color: '#CFCFCF',
-    fontSize: 15,
-    lineHeight: 22,
-    marginTop: 10,
-  },
-  promoCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: Palette.purple,
-    borderRadius: 24,
-    padding: 20,
-    marginTop: 24,
-  },
-  promoTextBlock: {
-    flex: 1,
-  },
-  promoTitle: {
-    color: Palette.ink,
-    fontSize: 34,
-    lineHeight: 34,
-    fontWeight: '900',
-    letterSpacing: -1,
-  },
-  promoText: {
-    color: Palette.ink,
-    fontSize: 13,
-    marginTop: 8,
-  },
-  promoSticker: {
-    backgroundColor: Palette.ink,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 4,
-    transform: [{ rotate: '-8deg' }],
-  },
-  promoStickerText: {
-    color: Palette.white,
-    fontSize: 14,
-    lineHeight: 15,
-    fontWeight: '900',
-  },
-  footerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 36,
-  },
-  footerText: {
-    color: Palette.white,
-    fontSize: 20,
-    lineHeight: 22,
-    fontWeight: '900',
-    fontStyle: 'italic',
-    transform: [{ rotate: '-3deg' }],
-  },
-  footerArrow: {
-    color: Palette.lime,
-    fontSize: 36,
-    marginLeft: 14,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    topBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 20,
+      paddingTop: 8,
+      paddingBottom: 12,
+    },
+    avatar: {
+      width: 46,
+      height: 46,
+      borderRadius: 23,
+      backgroundColor: Palette.purple,
+      borderWidth: 2,
+      borderColor: Palette.lime,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    avatarText: {
+      color: Palette.ink,
+      fontSize: 16,
+      fontWeight: '900',
+    },
+    brandBlock: {
+      flex: 1,
+      marginLeft: 12,
+    },
+    appName: {
+      color: colors.text,
+      fontSize: 20,
+      fontWeight: '900',
+      letterSpacing: -0.5,
+    },
+    tagline: {
+      color: colors.textMuted,
+      fontSize: 13,
+      marginTop: 2,
+    },
+    iconButton: {
+      width: 46,
+      height: 46,
+      borderRadius: 23,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.line,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    iconText: {
+      color: Palette.ink,
+      fontSize: 20,
+      fontWeight: '700',
+    },
+    scroll: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingHorizontal: 20,
+      paddingBottom: 120,
+    },
+    locationRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 4,
+    },
+    locationPill: {
+      flex: 1,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: 16,
+      paddingVertical: 10,
+      paddingHorizontal: 14,
+      marginRight: 10,
+    },
+    locationLabel: {
+      color: colors.accentText,
+      fontSize: 10,
+      fontWeight: '800',
+      letterSpacing: 1,
+    },
+    locationText: {
+      color: colors.text,
+      fontSize: 14,
+      fontWeight: '600',
+      marginTop: 2,
+    },
+    locationSub: {
+      color: colors.textMuted,
+      fontSize: 12,
+      marginTop: 2,
+    },
+    openPill: {
+      backgroundColor: Palette.lime,
+      borderRadius: 999,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      transform: [{ rotate: '-4deg' }],
+    },
+    openText: {
+      color: Palette.ink,
+      fontSize: 12,
+      fontWeight: '800',
+    },
+    headlineRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 24,
+    },
+    headline: {
+      flex: 1,
+      color: colors.text,
+      fontSize: 40,
+      lineHeight: 42,
+      fontWeight: '900',
+      letterSpacing: -1.5,
+    },
+    headlineAccent: {
+      color: Palette.purple,
+      fontStyle: 'italic',
+    },
+    questionCat: {
+      width: 140,
+      height: 126,
+      marginLeft: -10,
+      transform: [{ rotate: '8deg' }],
+    },
+    searchBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: 999,
+      paddingHorizontal: 18,
+      marginTop: 20,
+      height: 56,
+    },
+    searchIcon: {
+      color: Palette.ink,
+      fontSize: 22,
+      marginRight: 8,
+    },
+    searchInput: {
+      flex: 1,
+      color: Palette.ink,
+      fontSize: 16,
+      height: '100%',
+    },
+    heroWrap: {
+      marginTop: 32,
+      marginBottom: 8,
+    },
+    heroShadow: {
+      position: 'absolute',
+      top: 10,
+      left: 8,
+      right: -4,
+      bottom: -10,
+      backgroundColor: Palette.purple,
+      borderRadius: 24,
+      transform: [{ rotate: '3deg' }],
+    },
+    heroCard: {
+      backgroundColor: Palette.lime,
+      borderRadius: 24,
+      padding: 18,
+      transform: [{ rotate: '-2deg' }],
+    },
+    heroTopRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+    },
+    heroSticker: {
+      backgroundColor: Palette.purple,
+      borderRadius: 6,
+      paddingVertical: 6,
+      paddingHorizontal: 10,
+      transform: [{ rotate: '-8deg' }],
+    },
+    heroStickerText: {
+      color: Palette.ink,
+      fontSize: 12,
+      fontWeight: '900',
+      lineHeight: 14,
+    },
+    smiley: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: Palette.white,
+      borderWidth: 2,
+      borderColor: Palette.ink,
+      alignItems: 'center',
+      justifyContent: 'center',
+      transform: [{ rotate: '90deg' }],
+    },
+    smileyText: {
+      color: Palette.ink,
+      fontSize: 18,
+      fontWeight: '900',
+    },
+    heroTitle: {
+      color: Palette.ink,
+      fontSize: 64,
+      fontWeight: '900',
+      letterSpacing: -3,
+      marginTop: 14,
+    },
+    heroBottomRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-end',
+      marginTop: 6,
+    },
+    heroFooter: {
+      color: Palette.ink,
+      fontSize: 11,
+      fontWeight: '700',
+      letterSpacing: 0.5,
+    },
+    heroBadge: {
+      color: Palette.ink,
+      fontSize: 20,
+      fontWeight: '900',
+      fontStyle: 'italic',
+    },
+    infoRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginTop: 28,
+    },
+    infoTile: {
+      flex: 1,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: 18,
+      paddingVertical: 14,
+      marginHorizontal: 4,
+      alignItems: 'center',
+    },
+    infoValue: {
+      color: Palette.ink,
+      fontSize: 16,
+      fontWeight: '900',
+    },
+    infoLabel: {
+      color: '#5C5C5C',
+      fontSize: 12,
+      marginTop: 4,
+    },
+    lateCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: Palette.lime,
+      borderRadius: 24,
+      paddingLeft: 20,
+      paddingVertical: 14,
+      marginTop: 24,
+      overflow: 'visible',
+    },
+    lateTextBlock: {
+      flex: 1,
+    },
+    lateTitle: {
+      color: Palette.ink,
+      fontSize: 28,
+      lineHeight: 28,
+      fontWeight: '900',
+      letterSpacing: -1,
+    },
+    lateText: {
+      color: Palette.ink,
+      fontSize: 13,
+      marginTop: 8,
+    },
+    watchCat: {
+      width: 140,
+      height: 140,
+      marginVertical: -26,
+      marginRight: -6,
+      transform: [{ rotate: '-6deg' }],
+    },
+    sectionHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 36,
+    },
+    sectionTitle: {
+      color: colors.text,
+      fontSize: 26,
+      fontWeight: '900',
+      letterSpacing: -0.8,
+    },
+    sectionTag: {
+      backgroundColor: Palette.purple,
+      borderRadius: 6,
+      paddingVertical: 3,
+      paddingHorizontal: 8,
+      marginLeft: 10,
+      transform: [{ rotate: '6deg' }],
+    },
+    sectionTagText: {
+      color: Palette.ink,
+      fontSize: 11,
+      fontWeight: '900',
+    },
+    sectionIntro: {
+      color: colors.textBody,
+      fontSize: 15,
+      lineHeight: 22,
+      marginTop: 10,
+    },
+    promoCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: Palette.purple,
+      borderRadius: 24,
+      paddingLeft: 20,
+      paddingVertical: 18,
+      marginTop: 24,
+    },
+    promoTextBlock: {
+      flex: 1,
+    },
+    promoTitle: {
+      color: Palette.ink,
+      fontSize: 34,
+      lineHeight: 34,
+      fontWeight: '900',
+      letterSpacing: -1,
+    },
+    promoText: {
+      color: Palette.ink,
+      fontSize: 13,
+      marginTop: 8,
+    },
+    snackCat: {
+      width: 150,
+      height: 140,
+      marginVertical: -30,
+      marginRight: -8,
+      transform: [{ rotate: '6deg' }],
+    },
+    footerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 40,
+    },
+    footerSticker: {
+      backgroundColor: colors.text,
+      paddingVertical: 8,
+      paddingHorizontal: 10,
+      borderRadius: 4,
+      marginRight: 16,
+      transform: [{ rotate: '-8deg' }],
+    },
+    footerStickerText: {
+      color: colors.background,
+      fontSize: 12,
+      lineHeight: 13,
+      fontWeight: '900',
+    },
+    footerText: {
+      color: colors.text,
+      fontSize: 20,
+      lineHeight: 22,
+      fontWeight: '900',
+      fontStyle: 'italic',
+      transform: [{ rotate: '-3deg' }],
+    },
+    footerArrow: {
+      color: colors.accentText,
+      fontSize: 36,
+      marginLeft: 14,
+    },
+  });
