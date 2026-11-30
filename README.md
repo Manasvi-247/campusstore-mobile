@@ -19,11 +19,23 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 
 <div align="center">
 
-| Home | Trending at Uniworld | Shop by Category |
+**Dark mode**
+
+| Home | Late for class + Trending | Fresh Drops |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/home-top.jpg" width="240" alt="Home screen with header, search and hero card" /> | <img src="docs/screenshots/trending.jpg" width="240" alt="Swipeable trending products loaded live from the API" /> | <img src="docs/screenshots/home-bottom.jpg" width="240" alt="Shop by Category section and promo banner" /> |
-| **Product sheet** | **Swiped up to full screen** | **Related products and ADD** |
+| <img src="docs/screenshots/home-top.jpg" width="240" alt="Dark Home screen with confused cat sticker next to the headline" /> | <img src="docs/screenshots/trending.jpg" width="240" alt="Late for class card with watch cat and live trending products" /> | <img src="docs/screenshots/home-bottom.jpg" width="240" alt="Shop by Category and Fresh Drops banner with snacking cat" /> |
+
+**Product sheet**
+
+| Opens at half height | Swiped up to full screen | Related products and ADD |
+| :---: | :---: | :---: |
 | <img src="docs/screenshots/sheet-half.jpg" width="240" alt="Product sheet opened at half height" /> | <img src="docs/screenshots/sheet-full.jpg" width="240" alt="Product sheet expanded with details and tags" /> | <img src="docs/screenshots/sheet-related.jpg" width="240" alt="Product sheet scrolled to related products with ADD placeholder" /> |
+
+**Light mode**
+
+| Home | Product sheet | Cart, coming soon |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home-light.jpg" width="240" alt="Light Home screen" /> | <img src="docs/screenshots/sheet-light.jpg" width="240" alt="Light product sheet for Maggi" /> | <img src="docs/screenshots/cart-light.jpg" width="240" alt="Cart tab coming soon page with wallet cat sticker" /> |
 
 </div>
 
