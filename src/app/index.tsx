@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import TrendingStrip from '@/components/TrendingStrip';
 import { Palette } from '@/constants/palette';
 
 export default function HomeScreen() {
@@ -85,6 +86,8 @@ export default function HomeScreen() {
             <Text style={styles.infoLabel}>To hostel</Text>
           </View>
         </View>
+
+        <TrendingStrip />
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Shop by Category</Text>

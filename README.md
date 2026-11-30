@@ -42,6 +42,16 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 
 Everything sits in a `SafeAreaView`, all styles live in `StyleSheet.create`, and every string is wrapped in `Text`.
 
+## Catalog data
+
+The app loads its catalog from [`db.json`](db.json), served straight from this repo:
+
+```text
+https://raw.githubusercontent.com/Manasvi-247/campusstore-mobile/main/db.json
+```
+
+It holds 6 categories and 42 products: Late Night Snacks, Drinks & Chai, Stationery, Study Gear, Bottles & Mugs and Hostel Room. Each product has a name, brand or category label, pack size, ₹ price, photo, description, search `tags` and a `trending` flag. The 10 trending products appear in the swipeable strip on Home, and tapping one opens a product sheet with an ADD placeholder. Edit `db.json` and push, and the app picks up the change within about 5 minutes. If the request fails, the app falls back to the copy of `db.json` bundled with the app, and the header shows "Showing saved picks" instead of "Live from CampusStore API".
+
 ## Design
 
 Dark, sticker style UI built on four colors.
@@ -75,10 +85,15 @@ src/
   components/
     app-tabs.tsx       native tab bar
     app-tabs.web.tsx   web tab bar
+    TrendingStrip.tsx  swipeable trending products
+    ProductSheet.tsx   product details sheet
+  data/
+    catalog.ts         Category and Product types, API URL
   constants/
     palette.ts         brand colors
 docs/
   screenshots/
+db.json                categories and products
 ```
 
 ## Roadmap
@@ -88,3 +103,9 @@ docs/
 - [ ] **A3** Stack, tabs and dynamic category screen
 - [ ] **A4** Typed products, category filtering and product card
 - [ ] **A5** FlatList catalog with empty and invalid states
+
+## Image credits
+
+- Packet photos of branded snacks and drinks come from [Open Food Facts](https://world.openfoodfacts.org), licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- Stationery, study gear, bottle and room photos come from [Unsplash](https://unsplash.com) under the Unsplash License.
+- Product names and brands belong to their owners. This is a student project with sample prices.
