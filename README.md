@@ -19,9 +19,11 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 
 <div align="center">
 
-| Home: header, search and hero card | Home: Shop by Category |
-| :---: | :---: |
-| <img src="docs/screenshots/home-top.jpg" width="280" alt="CampusStore home screen top" /> | <img src="docs/screenshots/home-bottom.jpg" width="280" alt="CampusStore home screen scrolled to Shop by Category" /> |
+| Home | Trending at Uniworld | Shop by Category |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home-top.jpg" width="240" alt="Home screen with header, search and hero card" /> | <img src="docs/screenshots/trending.jpg" width="240" alt="Swipeable trending products loaded live from the API" /> | <img src="docs/screenshots/home-bottom.jpg" width="240" alt="Shop by Category section and promo banner" /> |
+| **Product sheet** | **Swiped up to full screen** | **Related products and ADD** |
+| <img src="docs/screenshots/sheet-half.jpg" width="240" alt="Product sheet opened at half height" /> | <img src="docs/screenshots/sheet-full.jpg" width="240" alt="Product sheet expanded with details and tags" /> | <img src="docs/screenshots/sheet-related.jpg" width="240" alt="Product sheet scrolled to related products with ADD placeholder" /> |
 
 </div>
 
