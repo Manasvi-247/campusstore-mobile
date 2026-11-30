@@ -1,42 +1,255 @@
-import { useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  Image,
+  Modal,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Palette } from '@/constants/palette';
-import { Product } from '@/data/catalog';
+import { Catalog, Product } from '@/data/catalog';
 
 type ProductSheetProps = {
   product: Product | null;
+  catalog: Catalog;
+  onSelect: (product: Product) => void;
   onClose: () => void;
 };
 
-export default function ProductSheet({ product, onClose }: ProductSheetProps) {
+type MiniCardProps = {
+  product: Product;
+  onPress: (product: Product) => void;
+};
+
+function MiniCard({ product, onPress }: MiniCardProps) {
+  return (
+    <Pressable
+      style={styles.miniCard}
+      onPress={() => onPress(product)}
+      accessibilityRole="button"
+      accessibilityLabel={`${product.name}, ₹${product.price}`}>
+      <View style={styles.miniImageTile}>
+        <Image source={{ uri: product.image }} style={styles.image} resizeMode="contain" />
+      </View>
+      <Text style={styles.miniName} numberOfLines={2}>
+        {product.name}
+      </Text>
+      <Text style={styles.miniPrice}>₹{product.price}</Text>
+    </Pressable>
+  );
+}
+
+export default function ProductSheet({ product, catalog, onSelect, onClose }: ProductSheetProps) {
+  const { height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const fullHeight = windowHeight - insets.top - 8;
+  const halfHeight = Math.min(windowHeight * 0.62, fullHeight);
+
+  const sheetHeight = useRef(new Animated.Value(0)).current;
+  const currentHeight = useRef(0);
+  const dragStart = useRef(0);
+  const scrollY = useRef(0);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const snapRef = useRef({ half: halfHeight, full: fullHeight });
+  const expandedRef = useRef(false);
+  const settleRef = useRef<(velocity: number) => void>(() => {});
+
+  const [isExpanded, setIsExpanded] = useState(false);
   const [addedId, setAddedId] = useState<string | null>(null);
+
+  const isOpen = product !== null;
   const isAdded = product !== null && addedId === product.id;
 
+  const animateTo = (target: number, onDone?: () => void) => {
+    const expanded = target >= snapRef.current.full - 1;
+    expandedRef.current = expanded;
+    setIsExpanded(expanded);
+    Animated.spring(sheetHeight, {
+      toValue: target,
+      useNativeDriver: false,
+      bounciness: 0,
+      speed: 16,
+    }).start(({ finished }) => {
+      if (finished && onDone) onDone();
+    });
+  };
+
+  const close = () => animateTo(0, onClose);
+
+  useEffect(() => {
+    snapRef.current = { half: halfHeight, full: fullHeight };
+  }, [halfHeight, fullHeight]);
+
+  useEffect(() => {
+    const id = sheetHeight.addListener(({ value }) => {
+      currentHeight.current = value;
+    });
+    return () => sheetHeight.removeListener(id);
+  }, [sheetHeight]);
+
+  useEffect(() => {
+    settleRef.current = (velocity: number) => {
+      const { half, full } = snapRef.current;
+      const height = currentHeight.current;
+      const startedFull = dragStart.current >= full - 1;
+      let target: number;
+      if (velocity < -0.5) target = full;
+      else if (velocity > 0.5) target = startedFull && height > half * 0.6 ? half : 0;
+      else if (height < half * 0.6) target = 0;
+      else if (height < (half + full) / 2) target = half;
+      else target = full;
+
+      if (target === 0) animateTo(0, onClose);
+      else animateTo(target);
+    };
+  });
+
+  useEffect(() => {
+    if (isOpen) {
+      sheetHeight.setValue(0);
+      animateTo(snapRef.current.half);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    scrollY.current = 0;
+  }, [product?.id]);
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_, gesture) => {
+          const isVertical = Math.abs(gesture.dy) > 6 && Math.abs(gesture.dy) > Math.abs(gesture.dx);
+          if (!isVertical) return false;
+          if (!expandedRef.current) return true;
+          return scrollY.current <= 0 && gesture.dy > 0;
+        },
+        onPanResponderGrant: () => {
+          sheetHeight.stopAnimation();
+          dragStart.current = currentHeight.current;
+        },
+        onPanResponderMove: (_, gesture) => {
+          const next = dragStart.current - gesture.dy;
+          sheetHeight.setValue(Math.max(0, Math.min(snapRef.current.full, next)));
+        },
+        onPanResponderRelease: (_, gesture) => settleRef.current(gesture.vy),
+        onPanResponderTerminate: (_, gesture) => settleRef.current(gesture.vy),
+      }),
+    [sheetHeight],
+  );
+
+  const backdropOpacity = sheetHeight.interpolate({
+    inputRange: [0, halfHeight],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+
+  const category = catalog.categories.find((item) => item.id === product?.categoryId);
+  const sameCategory = catalog.products.filter(
+    (item) => item.categoryId === product?.categoryId && item.id !== product?.id,
+  );
+  const alsoGrab = catalog.products.filter(
+    (item) => item.trending && item.categoryId !== product?.categoryId,
+  );
+
   return (
-    <Modal visible={product !== null} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close product details" />
+    <Modal visible={isOpen} transparent animationType="none" onRequestClose={close}>
+      <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]}>
+        <Pressable style={styles.backdropPress} onPress={close} accessibilityLabel="Close product details" />
+      </Animated.View>
+
       {product && (
-        <View style={styles.sheet}>
-          <View style={styles.handle} />
-          <View style={styles.imageTile}>
-            <Image source={{ uri: product.image }} style={styles.image} resizeMode="contain" />
+        <Animated.View style={[styles.sheet, { height: sheetHeight }]} {...panResponder.panHandlers}>
+          <View style={styles.handleArea}>
+            <View style={styles.handle} />
+            {!isExpanded && <Text style={styles.hint}>Swipe up for more</Text>}
           </View>
-          <Text style={styles.label}>{product.label.toUpperCase()}</Text>
-          <Text style={styles.name}>{product.name}</Text>
-          <Text style={styles.quantity}>{product.quantity}</Text>
-          <Text style={styles.description}>{product.description}</Text>
 
-          <View style={styles.tagRow}>
-            {product.tags.slice(0, 4).map((tag) => (
-              <View key={tag} style={styles.tag}>
-                <Text style={styles.tagText}>#{tag}</Text>
+          <ScrollView
+            ref={scrollRef}
+            style={styles.scroll}
+            contentContainerStyle={styles.scrollContent}
+            scrollEnabled={isExpanded}
+            showsVerticalScrollIndicator={false}
+            scrollEventThrottle={16}
+            onScroll={(event) => {
+              scrollY.current = event.nativeEvent.contentOffset.y;
+            }}>
+            <View style={styles.imageTile}>
+              <Image source={{ uri: product.image }} style={styles.image} resizeMode="contain" />
+            </View>
+
+            <Text style={styles.label}>{product.label.toUpperCase()}</Text>
+            <Text style={styles.name}>{product.name}</Text>
+            <Text style={styles.quantity}>{product.quantity}</Text>
+
+            <View style={styles.deliveryPill}>
+              <Text style={styles.deliveryText}>15 min to Uniworld 1 & 2</Text>
+            </View>
+
+            <Text style={styles.description}>{product.description}</Text>
+
+            <Text style={styles.sectionTitle}>Product details</Text>
+            <View style={styles.detailsCard}>
+              <View style={styles.detailRow}>
+                <Text style={styles.detailKey}>Category</Text>
+                <Text style={styles.detailValue}>{category?.name ?? 'Campus essentials'}</Text>
               </View>
-            ))}
-          </View>
+              <View style={styles.detailRow}>
+                <Text style={styles.detailKey}>Brand</Text>
+                <Text style={styles.detailValue}>{product.label}</Text>
+              </View>
+              <View style={styles.detailRow}>
+                <Text style={styles.detailKey}>Pack size</Text>
+                <Text style={styles.detailValue}>{product.quantity}</Text>
+              </View>
+              <View style={[styles.detailRow, styles.detailRowLast]}>
+                <Text style={styles.detailKey}>Pickup</Text>
+                <Text style={styles.detailValue}>Gate 2, 8 AM to 10 PM</Text>
+              </View>
+            </View>
 
-          <View style={styles.footer}>
-            <Text style={styles.price}>₹{product.price}</Text>
+            <View style={styles.tagRow}>
+              {product.tags.map((tag) => (
+                <View key={tag} style={styles.tag}>
+                  <Text style={styles.tagText}>#{tag}</Text>
+                </View>
+              ))}
+            </View>
+
+            {sameCategory.length > 0 && (
+              <>
+                <Text style={styles.sectionTitle}>More in {category?.name ?? 'this aisle'}</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.miniStrip}>
+                  {sameCategory.map((item) => (
+                    <MiniCard key={item.id} product={item} onPress={onSelect} />
+                  ))}
+                </ScrollView>
+              </>
+            )}
+
+            <Text style={styles.sectionTitle}>Students also grab</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.miniStrip}>
+              {alsoGrab.map((item) => (
+                <MiniCard key={item.id} product={item} onPress={onSelect} />
+              ))}
+            </ScrollView>
+          </ScrollView>
+
+          <View style={[styles.footer, { paddingBottom: insets.bottom + 14 }]}>
+            <View>
+              <Text style={styles.footerPrice}>₹{product.price}</Text>
+              <Text style={styles.footerQuantity}>{product.quantity}</Text>
+            </View>
             <Pressable
               style={[styles.addButton, isAdded && styles.addButtonDone]}
               onPress={() => setAddedId(product.id)}
@@ -45,7 +258,7 @@ export default function ProductSheet({ product, onClose }: ProductSheetProps) {
               <Text style={styles.addText}>{isAdded ? 'Cart coming soon' : 'ADD'}</Text>
             </Pressable>
           </View>
-        </View>
+        </Animated.View>
       )}
     </Modal>
   );
@@ -53,28 +266,50 @@ export default function ProductSheet({ product, onClose }: ProductSheetProps) {
 
 const styles = StyleSheet.create({
   backdrop: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+  },
+  backdropPress: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
   },
   sheet: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: Palette.ink,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     borderTopWidth: 1,
     borderColor: Palette.inkLine,
-    padding: 20,
-    paddingBottom: 36,
+    overflow: 'hidden',
+  },
+  handleArea: {
+    alignItems: 'center',
+    paddingTop: 10,
+    paddingBottom: 8,
   },
   handle: {
-    alignSelf: 'center',
     width: 44,
     height: 5,
     borderRadius: 3,
-    backgroundColor: Palette.inkLine,
-    marginBottom: 16,
+    backgroundColor: Palette.muted,
+  },
+  hint: {
+    color: Palette.muted,
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 6,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 24,
   },
   imageTile: {
-    height: 200,
+    height: 220,
     borderRadius: 22,
     backgroundColor: Palette.white,
     overflow: 'hidden',
@@ -102,16 +337,64 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 4,
   },
+  deliveryPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: Palette.purple,
+    borderRadius: 999,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    marginTop: 12,
+    transform: [{ rotate: '-2deg' }],
+  },
+  deliveryText: {
+    color: Palette.ink,
+    fontSize: 12,
+    fontWeight: '800',
+  },
   description: {
     color: '#D4D4D4',
     fontSize: 15,
     lineHeight: 22,
-    marginTop: 12,
+    marginTop: 14,
+  },
+  sectionTitle: {
+    color: Palette.white,
+    fontSize: 18,
+    fontWeight: '900',
+    marginTop: 24,
+    marginBottom: 10,
+  },
+  detailsCard: {
+    backgroundColor: Palette.inkSoft,
+    borderRadius: 18,
+    paddingHorizontal: 16,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: Palette.inkLine,
+  },
+  detailRowLast: {
+    borderBottomWidth: 0,
+  },
+  detailKey: {
+    color: Palette.muted,
+    fontSize: 14,
+  },
+  detailValue: {
+    color: Palette.white,
+    fontSize: 14,
+    fontWeight: '700',
+    flexShrink: 1,
+    textAlign: 'right',
+    marginLeft: 12,
   },
   tagRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginTop: 12,
+    marginTop: 14,
   },
   tag: {
     backgroundColor: Palette.inkSoft,
@@ -126,16 +409,54 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
   },
+  miniStrip: {
+    marginHorizontal: -20,
+    paddingLeft: 20,
+  },
+  miniCard: {
+    width: 120,
+    backgroundColor: Palette.inkSoft,
+    borderRadius: 16,
+    padding: 8,
+    marginRight: 10,
+  },
+  miniImageTile: {
+    height: 90,
+    borderRadius: 12,
+    backgroundColor: Palette.white,
+    overflow: 'hidden',
+  },
+  miniName: {
+    color: Palette.white,
+    fontSize: 13,
+    fontWeight: '700',
+    marginTop: 6,
+    minHeight: 34,
+  },
+  miniPrice: {
+    color: Palette.lime,
+    fontSize: 14,
+    fontWeight: '900',
+    marginTop: 2,
+  },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 16,
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: Palette.inkLine,
+    backgroundColor: Palette.ink,
   },
-  price: {
+  footerPrice: {
     color: Palette.white,
-    fontSize: 30,
+    fontSize: 26,
     fontWeight: '900',
+  },
+  footerQuantity: {
+    color: Palette.muted,
+    fontSize: 12,
   },
   addButton: {
     backgroundColor: Palette.lime,

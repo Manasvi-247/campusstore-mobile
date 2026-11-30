@@ -8,11 +8,11 @@ import { Catalog, CATALOG_API_URL, Product, savedCatalog } from '@/data/catalog'
 const CARD_COLORS = [Palette.lime, Palette.purple, Palette.white];
 
 export default function TrendingStrip() {
-  const [products, setProducts] = useState<Product[]>(savedCatalog.products);
+  const [catalog, setCatalog] = useState<Catalog>(savedCatalog);
   const [isLive, setIsLive] = useState(false);
   const [selected, setSelected] = useState<Product | null>(null);
 
-  const trending = products.filter((product) => product.trending);
+  const trending = catalog.products.filter((product) => product.trending);
 
   useEffect(() => {
     fetch(CATALOG_API_URL)
@@ -21,7 +21,7 @@ export default function TrendingStrip() {
         return response.json();
       })
       .then((data: Catalog) => {
-        setProducts(data.products);
+        setCatalog(data);
         setIsLive(true);
       })
       .catch(() => setIsLive(false));
@@ -75,7 +75,12 @@ export default function TrendingStrip() {
         ))}
       </ScrollView>
 
-      <ProductSheet product={selected} onClose={() => setSelected(null)} />
+      <ProductSheet
+        product={selected}
+        catalog={catalog}
+        onSelect={setSelected}
+        onClose={() => setSelected(null)}
+      />
     </View>
   );
 }
