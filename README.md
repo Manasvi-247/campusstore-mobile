@@ -9,7 +9,7 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 ![Expo](https://img.shields.io/badge/Expo-58-181818?style=for-the-badge&logo=expo&logoColor=D8FF54)
 ![React Native](https://img.shields.io/badge/React%20Native-0.88-181818?style=for-the-badge&logo=react&logoColor=C575F8)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-181818?style=for-the-badge&logo=typescript&logoColor=D8FF54)
-![Milestone](https://img.shields.io/badge/Milestone-5%20of%205-C575F8?style=for-the-badge)
+![Milestone](https://img.shields.io/badge/Milestone-6%20of%2010-C575F8?style=for-the-badge)
 
 </div>
 
@@ -125,6 +125,53 @@ Prices live in the data as numbers. The ₹ sign is only added in the UI. Tappin
 | Product grid (odd count) | Valid empty category | Unknown ID |
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/category-grid.jpg" width="220" alt="Laundry and Cleaning grid with 5 products, last card keeps half width" /> | <img src="docs/screenshots/category-empty.jpg" width="220" alt="Test Empty Aisle showing No products yet" /> | <img src="docs/screenshots/category-not-found.jpg" width="220" alt="Category not found view for ID 999" /> |
+
+### Assignment 6: Supabase database
+
+The catalogue now has a PostgreSQL home in a Supabase project. The app still reads its local arrays at this milestone; the live switch comes in A9 and A10.
+
+```mermaid
+erDiagram
+    category ||--o{ products : "has many"
+    category {
+        bigint id PK
+        text name "unique, not null"
+        text image "not null"
+        timestamptz created_at
+    }
+    products {
+        bigint id PK
+        bigint category_id FK
+        text name
+        text image
+        text quantity "pack size, e.g. 500 ml"
+        numeric price "price >= 0"
+        integer stock "default 0, >= 0"
+        boolean is_available "default true"
+        timestamptz created_at
+    }
+```
+
+- **One to many:** one category holds many products, and every product belongs to exactly one category through `products.category_id`.
+- **No orphans:** `category_id` is `NOT NULL` and references `category.id`. `ON DELETE RESTRICT` blocks deleting a category that still has products, and `ON UPDATE CASCADE` keeps references in step if an ID changes.
+- **Valid prices:** `price` is `numeric(10, 2)` with `CHECK (price >= 0)`. It stores a number, not a string with a rupee sign.
+- **Quantity vs stock:** `quantity` is the pack size shown on the card (500 ml); `stock` is how many packs the shop holds (default 0, never negative).
+- **IDs:** both tables use `bigint` identity keys, so the database generates IDs.
+- **Security:** RLS is on for both tables with no policies yet, and default client grants are revoked. Nobody outside the database can read or write until A8 adds read-only access.
+
+Files: [`database/schema.sql`](database/schema.sql) creates the tables. [`database/tests/a6-constraints.sql`](database/tests/a6-constraints.sql) runs the controlled tests (generated IDs, duplicate and missing names, negative price, invalid category, blocked delete, RLS enabled) and removes its test rows afterwards.
+
+**Test evidence.** All 11 controlled tests pass in the SQL Editor:
+
+<img src="docs/screenshots/a6-constraint-tests.png" alt="A6 constraint tests, 11 PASS rows" width="720" />
+
+From outside, the Data API confirms the tables exist but stay closed to the public key until A8:
+
+```text
+GET  /rest/v1/category?select=id   401  42501 permission denied for table category
+GET  /rest/v1/products?select=id   401  42501 permission denied for table products
+POST /rest/v1/category             401  42501 permission denied for table category
+```
 
 ## TypeScript models
 
@@ -250,6 +297,10 @@ assets/images/stickers/  cat stickers
 docs/
   screenshots/
 db.json                categories and products
+database/
+  schema.sql           Supabase tables, keys, constraints, RLS
+  tests/               controlled constraint tests
+.env.example           blank Supabase settings (real .env is not committed)
 ```
 
 ## Roadmap
@@ -259,6 +310,11 @@ db.json                categories and products
 - [x] **A3** Stack, tabs and dynamic category screen
 - [x] **A4** Typed products, category filtering and product card
 - [x] **A5** FlatList catalog with empty and invalid states
+- [x] **A6** Supabase schema with constraints and RLS
+- [ ] **A7** Seed data and SQL queries
+- [ ] **A8** Read-only Data API, tested in Postman
+- [ ] **A9** Live categories on Home
+- [ ] **A10** Live products on category pages
 
 ## Image credits
 
