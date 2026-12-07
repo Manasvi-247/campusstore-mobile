@@ -41,13 +41,15 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 
 ## Demo videos
 
-Each video is under 45 seconds, recorded from the code at that assignment's tag. They show the app in a phone frame with step captions, the real folder structure, code snippets read straight from the tagged source, and the network requests captured live while recording (API calls, image hosts and console errors).
+Each video is under 45 seconds, recorded from the code at that assignment's tag. A1 to A3 were recorded from the web build; A4 and A5 run natively on an Android emulator in Expo Go, with code shown in an editor view read straight from the tagged files with real line numbers. They show the app in a phone frame with step captions, the real folder structure, code snippets read straight from the tagged source, and the network requests captured live while recording (API calls, image hosts and console errors).
 
 | Assignment | Video | What it covers |
 | --- | --- | --- |
 | A1 | [a1-demo.mp4](docs/demos/a1-demo.mp4) | Home layout, `TextInput`, header row code, `ScrollView`, no API calls |
 | A2 | [a2-demo.mp4](docs/demos/a2-demo.mp4) | Controlled search and preview, clear button, `Category` type, `CategoryCard` grid, tap alert, catalog API request |
 | A3 | [a3-demo.mp4](docs/demos/a3-demo.mp4) | Stack and tabs structure, `router.push` to `/category/[id]`, header title, Category not found, Back, catalog API request |
+| A4 | [a4-demo.mp4](docs/demos/a4-demo.mp4) | Runs natively on Android in Expo Go: Metro bundling, `Product` type, `ProductCard` props, `products.filter`, `ScrollView` + `map`, native ADD alert, per aisle products |
+| A5 | [a5-demo.mp4](docs/demos/a5-demo.mp4) | Runs natively on Android in Expo Go: two column `FlatList` code, odd last card, native ADD alert, `ListEmptyComponent`, Category not found, final project tree |
 
 On the web build, `Alert.alert` does nothing, so the app uses `window.alert`. Browser dialogs cannot be screen recorded, so the A2 video draws that alert's text as an on-screen dialog.
 
