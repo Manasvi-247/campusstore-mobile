@@ -9,7 +9,7 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 ![Expo](https://img.shields.io/badge/Expo-58-181818?style=for-the-badge&logo=expo&logoColor=D8FF54)
 ![React Native](https://img.shields.io/badge/React%20Native-0.88-181818?style=for-the-badge&logo=react&logoColor=C575F8)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-181818?style=for-the-badge&logo=typescript&logoColor=D8FF54)
-![Milestone](https://img.shields.io/badge/Milestone-1%20of%205-C575F8?style=for-the-badge)
+![Milestone](https://img.shields.io/badge/Milestone-5%20of%205-C575F8?style=for-the-badge)
 
 </div>
 
@@ -107,6 +107,67 @@ Everything sits in a `SafeAreaView`, all styles live in `StyleSheet.create`, and
 
 Prices live in the data as numbers. The ₹ sign is only added in the UI. Tapping a card body opens the product sheet with the description and related items.
 
+### Assignment 5: FlatList catalog and empty or invalid states
+
+| Requirement | How it is built |
+| --- | --- |
+| FlatList | `category/[id].tsx` renders `categoryProducts` with `FlatList`: `data`, `renderItem={({ item }) => ...}`, `keyExtractor={(item) => item.id}` and `numColumns={2}` |
+| Two column grid | `columnWrapperStyle` spaces each row, and every cell is 48.5% wide, so an odd last card keeps its width instead of stretching |
+| Header | `ListHeaderComponent` shows the aisle photo, category name and product count |
+| Valid but empty | `ListEmptyComponent` shows "No products yet" with the watch cat for a real category with zero products |
+| Unknown ID | `/category/999` shows a separate "Category not found" view with Back to Home |
+| ADD | Still a product specific alert only. There is no cart |
+
+**Empty category check:** a temporary `test-empty` category was added to `categories.ts`, opened at `/category/test-empty`, and removed again before committing, as the brief allows.
+
+| Product grid (odd count) | Valid empty category | Unknown ID |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/category-grid.jpg" width="220" alt="Laundry and Cleaning grid with 5 products, last card keeps half width" /> | <img src="docs/screenshots/category-empty.jpg" width="220" alt="Test Empty Aisle showing No products yet" /> | <img src="docs/screenshots/category-not-found.jpg" width="220" alt="Category not found view for ID 999" /> |
+
+## TypeScript models
+
+```ts
+// src/data/categories.ts
+export type Category = {
+  id: string;
+  name: string;
+  image: string;
+};
+
+// src/data/products.ts
+export type Product = {
+  id: string;
+  categoryId: string; // matches Category.id
+  name: string;
+  price: number; // ₹ is added only in the UI
+  quantity: string;
+  image: string;
+};
+
+// src/data/catalog.ts (API extras for trending, search and the product sheet)
+export type CatalogProduct = Product & {
+  label: string;
+  description: string;
+  tags: string[];
+  trending: boolean;
+};
+```
+
+## Test scenarios
+
+| # | Scenario | Expected result |
+| --- | --- | --- |
+| 1 | Open the app | Home shows the header, location, search, hero card, trending strip and 8 category cards |
+| 2 | Type "  maggi  " in search | Clear button appears, preview reads "Searching for “maggi”", results list the noodles |
+| 3 | Type only spaces | Clear button shows, no preview |
+| 4 | Tap the clear button | Search empties and the preview disappears |
+| 5 | Tap each category card | `/category/[id]` opens with that name in the header and only that category's products |
+| 6 | Open Laundry & Cleaning | 5 products in two columns, the 5th card keeps half width |
+| 7 | Tap ADD on any product | Alert names that product, its price and pack size, and says the cart is coming soon |
+| 8 | Open `/category/test-empty` with the temporary test category | "No products yet" view |
+| 9 | Open `/category/999` | "Category not found" view, Back to Home returns to Home |
+| 10 | Use the back arrow and the tabs | Back returns Home, and Home, Explore and Cart tabs all work |
+
 ### Extra: debounced product search
 
 Built on top of the A2 search box, after the `assignment-2` tag.
@@ -195,7 +256,7 @@ db.json                categories and products
 - [x] **A2** Controlled search and reusable category grid
 - [x] **A3** Stack, tabs and dynamic category screen
 - [x] **A4** Typed products, category filtering and product card
-- [ ] **A5** FlatList catalog with empty and invalid states
+- [x] **A5** FlatList catalog with empty and invalid states
 
 ## Image credits
 

@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import ProductCard from '@/components/ProductCard';
 import ProductSheet from '@/components/ProductSheet';
@@ -57,34 +57,38 @@ export default function CategoryScreen() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
 
       {category ? (
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.hero}>
-            <Image source={{ uri: category.image }} style={styles.heroImage} resizeMode="cover" />
-            <View style={styles.heroTag}>
-              <Text style={styles.heroTagText}>AISLE</Text>
+        <FlatList
+          data={categoryProducts}
+          renderItem={({ item }) => (
+            <View style={styles.cell}>
+              <ProductCard
+                product={item}
+                label={labelFor(item)}
+                onAdd={handleAdd}
+                onPress={openDetails}
+              />
             </View>
-          </View>
-
-          <Text style={styles.name}>{category.name}</Text>
-          <Text style={styles.idText}>
-            {categoryProducts.length} {categoryProducts.length === 1 ? 'product' : 'products'} in this
-            aisle
-          </Text>
-
-          {categoryProducts.length > 0 ? (
-            <View style={styles.grid}>
-              {categoryProducts.map((product) => (
-                <View key={product.id} style={styles.cell}>
-                  <ProductCard
-                    product={product}
-                    label={labelFor(product)}
-                    onAdd={handleAdd}
-                    onPress={openDetails}
-                  />
+          )}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          columnWrapperStyle={styles.column}
+          contentContainerStyle={styles.content}
+          ListHeaderComponent={
+            <View style={styles.listHeader}>
+              <View style={styles.hero}>
+                <Image source={{ uri: category.image }} style={styles.heroImage} resizeMode="cover" />
+                <View style={styles.heroTag}>
+                  <Text style={styles.heroTagText}>AISLE</Text>
                 </View>
-              ))}
+              </View>
+              <Text style={styles.name}>{category.name}</Text>
+              <Text style={styles.idText}>
+                {categoryProducts.length} {categoryProducts.length === 1 ? 'product' : 'products'} in
+                this aisle
+              </Text>
             </View>
-          ) : (
+          }
+          ListEmptyComponent={
             <View style={styles.placeholder}>
               <Image
                 source={require('@/assets/images/stickers/cat-watch.png')}
@@ -92,13 +96,13 @@ export default function CategoryScreen() {
                 resizeMode="contain"
                 accessibilityLabel="Cat pointing at a watch sticker"
               />
-              <Text style={styles.placeholderTitle}>Shelf being stocked</Text>
+              <Text style={styles.placeholderTitle}>No products yet</Text>
               <Text style={styles.placeholderText}>
-                No products in {category.name} yet. Check back soon.
+                {category.name} is a real aisle, but its shelf is empty right now. Check back soon.
               </Text>
             </View>
-          )}
-        </ScrollView>
+          }
+        />
       ) : (
         <View style={styles.notFound}>
           <Image
@@ -182,15 +186,15 @@ const createStyles = (colors: ThemeColors) =>
       fontSize: 13,
       marginTop: 4,
     },
-    grid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
+    listHeader: {
+      marginBottom: 18,
+    },
+    column: {
       justifyContent: 'space-between',
-      marginTop: 18,
+      marginBottom: 12,
     },
     cell: {
       width: '48.5%',
-      marginBottom: 12,
     },
     placeholder: {
       alignItems: 'center',
@@ -199,7 +203,6 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.line,
       borderRadius: 24,
       padding: 20,
-      marginTop: 24,
     },
     placeholderCat: {
       width: 140,
