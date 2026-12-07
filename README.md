@@ -39,6 +39,18 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 
 </div>
 
+## Demo videos
+
+Each video is under 45 seconds, recorded from the code at that assignment's tag. They show the app in a phone frame with step captions, the real folder structure, code snippets read straight from the tagged source, and the network requests captured live while recording (API calls, image hosts and console errors).
+
+| Assignment | Video | What it covers |
+| --- | --- | --- |
+| A1 | [a1-demo.mp4](docs/demos/a1-demo.mp4) | Home layout, `TextInput`, header row code, `ScrollView`, no API calls |
+| A2 | [a2-demo.mp4](docs/demos/a2-demo.mp4) | Controlled search and preview, clear button, `Category` type, `CategoryCard` grid, tap alert, catalog API request |
+| A3 | [a3-demo.mp4](docs/demos/a3-demo.mp4) | Stack and tabs structure, `router.push` to `/category/[id]`, header title, Category not found, Back, catalog API request |
+
+On the web build, `Alert.alert` does nothing, so the app uses `window.alert`. Browser dialogs cannot be screen recorded, so the A2 video draws that alert's text as an on-screen dialog.
+
 ## What is built
 
 ### Assignment 1: Static Home shell
