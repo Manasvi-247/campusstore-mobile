@@ -1,14 +1,9 @@
 import db from '../../db.json';
 import { Category } from './categories';
+import { Product } from './products';
 
-export type Product = {
-  id: string;
-  categoryId: string;
-  name: string;
+export type CatalogProduct = Product & {
   label: string;
-  quantity: string;
-  price: number;
-  image: string;
   description: string;
   tags: string[];
   trending: boolean;
@@ -16,7 +11,7 @@ export type Product = {
 
 export type Catalog = {
   categories: Category[];
-  products: Product[];
+  products: CatalogProduct[];
 };
 
 export const CATALOG_API_URL =

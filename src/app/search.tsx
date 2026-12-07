@@ -16,7 +16,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '@/components/ProductCard';
 import ProductSheet from '@/components/ProductSheet';
 import { Palette, ThemeColors } from '@/constants/palette';
-import { Product } from '@/data/catalog';
+import { CatalogProduct } from '@/data/catalog';
+import { Product } from '@/data/products';
 import { searchProducts } from '@/data/search';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -37,7 +38,7 @@ export default function SearchScreen() {
   const trimmedQuery = query.trim();
   const debouncedQuery = useDebouncedValue(trimmedQuery, SEARCH_DEBOUNCE_MS);
   const isPending = debouncedQuery !== trimmedQuery;
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<CatalogProduct | null>(null);
 
   const results = useMemo(
     () => searchProducts(catalog.products, catalog.categories, debouncedQuery),
@@ -143,7 +144,12 @@ export default function SearchScreen() {
         numColumns={2}
         renderItem={({ item }) => (
           <View style={styles.cell}>
-            <ProductCard product={item} onAdd={handleAdd} onPress={setSelectedProduct} />
+            <ProductCard
+              product={item}
+              label={item.label}
+              onAdd={handleAdd}
+              onPress={() => setSelectedProduct(item)}
+            />
           </View>
         )}
         columnWrapperStyle={styles.column}

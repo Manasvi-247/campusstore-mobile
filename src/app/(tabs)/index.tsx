@@ -17,7 +17,7 @@ import ProductSheet from '@/components/ProductSheet';
 import SearchResults from '@/components/SearchResults';
 import TrendingStrip from '@/components/TrendingStrip';
 import { Palette, ThemeColors } from '@/constants/palette';
-import { Product } from '@/data/catalog';
+import { CatalogProduct } from '@/data/catalog';
 import { categories, Category } from '@/data/categories';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -32,7 +32,7 @@ export default function HomeScreen() {
   const trimmedQuery = searchQuery.trim();
   const debouncedQuery = useDebouncedValue(trimmedQuery, SEARCH_DEBOUNCE_MS);
   const { catalog, isLive } = useCatalog();
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<CatalogProduct | null>(null);
   const router = useRouter();
 
   const handleCategoryPress = (category: Category) => {

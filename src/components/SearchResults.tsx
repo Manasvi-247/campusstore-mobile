@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Palette, ThemeColors } from '@/constants/palette';
-import { Catalog, Product } from '@/data/catalog';
+import { Catalog, CatalogProduct } from '@/data/catalog';
 import { searchProducts } from '@/data/search';
 import { useAppTheme } from '@/theme/AppTheme';
 
@@ -13,7 +13,7 @@ type SearchResultsProps = {
   query: string;
   isPending: boolean;
   catalog: Catalog;
-  onSelect: (product: Product) => void;
+  onSelect: (product: CatalogProduct) => void;
   onSuggestion: (word: string) => void;
   onViewAll: (query: string) => void;
 };

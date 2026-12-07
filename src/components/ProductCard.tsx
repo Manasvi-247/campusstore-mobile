@@ -2,16 +2,17 @@ import { useMemo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Palette, ThemeColors } from '@/constants/palette';
-import { Product } from '@/data/catalog';
+import { Product } from '@/data/products';
 import { useAppTheme } from '@/theme/AppTheme';
 
 type ProductCardProps = {
   product: Product;
   onAdd: (product: Product) => void;
   onPress?: (product: Product) => void;
+  label?: string;
 };
 
-export default function ProductCard({ product, onAdd, onPress }: ProductCardProps) {
+export default function ProductCard({ product, onAdd, onPress, label }: ProductCardProps) {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -25,9 +26,11 @@ export default function ProductCard({ product, onAdd, onPress }: ProductCardProp
         <View style={styles.imageTile}>
           <Image source={{ uri: product.image }} style={styles.image} resizeMode="contain" />
         </View>
-        <Text style={styles.label} numberOfLines={1}>
-          {product.label.toUpperCase()}
-        </Text>
+        {label && (
+          <Text style={styles.label} numberOfLines={1}>
+            {label.toUpperCase()}
+          </Text>
+        )}
         <Text style={styles.name} numberOfLines={2}>
           {product.name}
         </Text>

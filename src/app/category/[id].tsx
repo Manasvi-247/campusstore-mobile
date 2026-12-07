@@ -1,11 +1,17 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import ProductCard from '@/components/ProductCard';
+import ProductSheet from '@/components/ProductSheet';
 import { Palette, ThemeColors } from '@/constants/palette';
+import { CatalogProduct, savedCatalog } from '@/data/catalog';
 import { categories } from '@/data/categories';
+import { Product, products } from '@/data/products';
+import { useCatalog } from '@/hooks/use-catalog';
 import { useAppTheme } from '@/theme/AppTheme';
+import { showAlert } from '@/utils/notify';
 
 export default function CategoryScreen() {
   const router = useRouter();
@@ -14,6 +20,22 @@ export default function CategoryScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const category = categories.find((item) => item.id === id);
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  const { catalog } = useCatalog();
+  const [selected, setSelected] = useState<CatalogProduct | null>(null);
+  const detailsFor = (product: Product) =>
+    catalog.products.find((item) => item.id === product.id) ??
+    savedCatalog.products.find((item) => item.id === product.id);
+  const labelFor = (product: Product) => detailsFor(product)?.label;
+
+  const handleAdd = (product: Product) => {
+    showAlert(product.name, `₹${product.price} · ${product.quantity}\n\nCart is coming soon.`);
+  };
+
+  const openDetails = (product: Product) => {
+    setSelected(detailsFor(product) ?? null);
+  };
 
   const goHome = () => {
     if (router.canGoBack()) router.back();
@@ -44,21 +66,38 @@ export default function CategoryScreen() {
           </View>
 
           <Text style={styles.name}>{category.name}</Text>
-          <Text style={styles.idText}>Category ID: {category.id}</Text>
+          <Text style={styles.idText}>
+            {categoryProducts.length} {categoryProducts.length === 1 ? 'product' : 'products'} in this
+            aisle
+          </Text>
 
-          <View style={styles.placeholder}>
-            <Image
-              source={require('@/assets/images/stickers/cat-watch.png')}
-              style={styles.placeholderCat}
-              resizeMode="contain"
-              accessibilityLabel="Cat pointing at a watch sticker"
-            />
-            <Text style={styles.placeholderTitle}>Products coming next</Text>
-            <Text style={styles.placeholderText}>
-              The {category.name.toLowerCase()} shelf is being stocked. Products for this aisle arrive
-              in the next update.
-            </Text>
-          </View>
+          {categoryProducts.length > 0 ? (
+            <View style={styles.grid}>
+              {categoryProducts.map((product) => (
+                <View key={product.id} style={styles.cell}>
+                  <ProductCard
+                    product={product}
+                    label={labelFor(product)}
+                    onAdd={handleAdd}
+                    onPress={openDetails}
+                  />
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.placeholder}>
+              <Image
+                source={require('@/assets/images/stickers/cat-watch.png')}
+                style={styles.placeholderCat}
+                resizeMode="contain"
+                accessibilityLabel="Cat pointing at a watch sticker"
+              />
+              <Text style={styles.placeholderTitle}>Shelf being stocked</Text>
+              <Text style={styles.placeholderText}>
+                No products in {category.name} yet. Check back soon.
+              </Text>
+            </View>
+          )}
         </ScrollView>
       ) : (
         <View style={styles.notFound}>
@@ -81,6 +120,13 @@ export default function CategoryScreen() {
           </Pressable>
         </View>
       )}
+
+      <ProductSheet
+        product={selected}
+        catalog={catalog}
+        onSelect={setSelected}
+        onClose={() => setSelected(null)}
+      />
     </View>
   );
 }
@@ -96,7 +142,7 @@ const createStyles = (colors: ThemeColors) =>
       paddingBottom: 48,
     },
     hero: {
-      height: 220,
+      height: 160,
       borderRadius: 26,
       overflow: 'hidden',
       backgroundColor: Palette.white,
@@ -135,6 +181,16 @@ const createStyles = (colors: ThemeColors) =>
       color: colors.textMuted,
       fontSize: 13,
       marginTop: 4,
+    },
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      marginTop: 18,
+    },
+    cell: {
+      width: '48.5%',
+      marginBottom: 12,
     },
     placeholder: {
       alignItems: 'center',

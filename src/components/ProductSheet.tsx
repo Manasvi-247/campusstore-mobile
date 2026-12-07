@@ -14,19 +14,19 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Palette, ThemeColors } from '@/constants/palette';
-import { Catalog, Product } from '@/data/catalog';
+import { Catalog, CatalogProduct } from '@/data/catalog';
 import { useAppTheme } from '@/theme/AppTheme';
 
 type ProductSheetProps = {
-  product: Product | null;
+  product: CatalogProduct | null;
   catalog: Catalog;
-  onSelect: (product: Product) => void;
+  onSelect: (product: CatalogProduct) => void;
   onClose: () => void;
 };
 
 type MiniCardProps = {
-  product: Product;
-  onPress: (product: Product) => void;
+  product: CatalogProduct;
+  onPress: (product: CatalogProduct) => void;
 };
 
 function MiniCard({ product, onPress }: MiniCardProps) {
@@ -203,7 +203,7 @@ export default function ProductSheet({ product, catalog, onSelect, onClose }: Pr
 
             <Text style={styles.description}>{product.description}</Text>
 
-            <Text style={styles.sectionTitle}>Product details</Text>
+            <Text style={styles.sectionTitle}>CatalogProduct details</Text>
             <View style={styles.detailsCard}>
               <View style={styles.detailRow}>
                 <Text style={styles.detailKey}>Category</Text>

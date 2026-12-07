@@ -1,7 +1,7 @@
 import { Category } from './categories';
-import { Product } from './catalog';
+import { CatalogProduct } from './catalog';
 
-function score(product: Product, query: string) {
+function score(product: CatalogProduct, query: string) {
   const name = product.name.toLowerCase();
   if (name.startsWith(query)) return 4;
   if (name.includes(query)) return 3;
@@ -10,7 +10,7 @@ function score(product: Product, query: string) {
   return 0;
 }
 
-export function searchProducts(products: Product[], categories: Category[], query: string) {
+export function searchProducts(products: CatalogProduct[], categories: Category[], query: string) {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return [];
   const words = normalized.split(/\s+/);

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Palette, ThemeColors } from '@/constants/palette';
-import { Catalog, Product } from '@/data/catalog';
+import { Catalog, CatalogProduct } from '@/data/catalog';
 import { useAppTheme } from '@/theme/AppTheme';
 
 const CARD_COLORS = [Palette.lime, Palette.purple, Palette.white];
@@ -10,7 +10,7 @@ const CARD_COLORS = [Palette.lime, Palette.purple, Palette.white];
 type TrendingStripProps = {
   catalog: Catalog;
   isLive: boolean;
-  onSelect: (product: Product) => void;
+  onSelect: (product: CatalogProduct) => void;
 };
 
 export default function TrendingStrip({ catalog, isLive, onSelect }: TrendingStripProps) {

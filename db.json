@@ -777,6 +777,159 @@
         "morning"
       ],
       "trending": false
+    },
+    {
+      "id": "care-pears-soap",
+      "categoryId": "personal-care",
+      "name": "Oil-Clear Glow Soap",
+      "label": "Pears",
+      "quantity": "75 g",
+      "price": 55,
+      "image": "https://images.openbeautyfacts.org/images/products/890/103/087/1030/front_en.6.400.jpg",
+      "description": "Gentle glycerine soap for a fresh start before the 8 AM lecture.",
+      "tags": [
+        "pears",
+        "soap",
+        "bath",
+        "glycerine"
+      ],
+      "trending": false
+    },
+    {
+      "id": "care-clinic-plus",
+      "categoryId": "personal-care",
+      "name": "Strong & Long Shampoo",
+      "label": "Clinic Plus",
+      "quantity": "80 ml",
+      "price": 62,
+      "image": "https://images.openbeautyfacts.org/images/products/890/103/093/7163/front_en.8.400.jpg",
+      "description": "Everyday shampoo in a travel friendly bottle for the hostel bathroom.",
+      "tags": [
+        "clinic plus",
+        "shampoo",
+        "hair",
+        "bath"
+      ],
+      "trending": false
+    },
+    {
+      "id": "care-himalaya-face-wash",
+      "categoryId": "personal-care",
+      "name": "Oil Clear Lemon Face Wash",
+      "label": "Himalaya",
+      "quantity": "50 ml",
+      "price": 80,
+      "image": "https://images.openbeautyfacts.org/images/products/890/113/850/9217/front_en.3.400.jpg",
+      "description": "Lemon face wash that clears the oil after a long day on campus.",
+      "tags": [
+        "himalaya",
+        "face wash",
+        "skin care",
+        "lemon"
+      ],
+      "trending": false
+    },
+    {
+      "id": "care-dettol-soap",
+      "categoryId": "personal-care",
+      "name": "Original Germ Protection Soap",
+      "label": "Dettol",
+      "quantity": "100 g",
+      "price": 48,
+      "image": "https://images.openfoodfacts.org/images/products/890/139/660/2309/front_en.3.400.jpg",
+      "description": "Trusted antiseptic soap for shared hostel bathrooms.",
+      "tags": [
+        "dettol",
+        "soap",
+        "antiseptic",
+        "hygiene"
+      ],
+      "trending": false
+    },
+    {
+      "id": "clean-surf-easy-wash",
+      "categoryId": "laundry",
+      "name": "Easy Wash Detergent Powder",
+      "label": "Surf Excel",
+      "quantity": "500 g",
+      "price": 70,
+      "image": "https://images.openproductsfacts.org/images/products/890/910/602/6346/front_en.8.400.jpg",
+      "description": "Detergent powder for the weekly bucket wash of uniforms and jeans.",
+      "tags": [
+        "surf excel",
+        "detergent",
+        "washing powder",
+        "laundry"
+      ],
+      "trending": false
+    },
+    {
+      "id": "clean-surf-matic",
+      "categoryId": "laundry",
+      "name": "Matic Front Load Liquid",
+      "label": "Surf Excel",
+      "quantity": "1 L",
+      "price": 249,
+      "image": "https://images.openfoodfacts.org/images/products/890/910/605/0426/front_en.3.400.jpg",
+      "description": "Liquid detergent for the hostel washing machine. Tough on stains.",
+      "tags": [
+        "surf excel",
+        "liquid detergent",
+        "washing machine",
+        "laundry"
+      ],
+      "trending": false
+    },
+    {
+      "id": "clean-rin-liquid",
+      "categoryId": "laundry",
+      "name": "Rin Liquid Detergent",
+      "label": "Rin",
+      "quantity": "500 ml",
+      "price": 99,
+      "image": "https://images.openproductsfacts.org/images/products/890/103/077/0876/front_en.3.400.jpg",
+      "description": "Brightening liquid detergent for whites and college shirts.",
+      "tags": [
+        "rin",
+        "liquid detergent",
+        "whites",
+        "laundry"
+      ],
+      "trending": false
+    },
+    {
+      "id": "clean-vim-gel",
+      "categoryId": "laundry",
+      "name": "Vim Dishwash Liquid Gel",
+      "label": "Vim",
+      "quantity": "140 ml",
+      "price": 30,
+      "image": "https://images.openproductsfacts.org/images/products/890/103/088/9875/front_en.5.400.jpg",
+      "description": "Lemon dishwash gel for mugs, lunch boxes and the shared kitchen.",
+      "tags": [
+        "vim",
+        "dishwash",
+        "utensils",
+        "lemon"
+      ],
+      "trending": false
+    },
+    {
+      "id": "clean-lizol",
+      "categoryId": "laundry",
+      "name": "Lizol Floor Cleaner",
+      "label": "Lizol",
+      "quantity": "750 ml",
+      "price": 199,
+      "image": "https://images.openproductsfacts.org/images/products/890/139/611/8206/front_en.3.400.jpg",
+      "description": "Disinfectant floor cleaner to keep the room fresh during exam season.",
+      "tags": [
+        "lizol",
+        "floor cleaner",
+        "disinfectant",
+        "cleaning"
+      ],
+      "trending": false
     }
   ]
 }

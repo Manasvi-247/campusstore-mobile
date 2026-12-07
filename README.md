@@ -94,6 +94,19 @@ Everything sits in a `SafeAreaView`, all styles live in `StyleSheet.create`, and
 
 **Navigation flow:** Home tab → tap a category card → `/category/[id]` opens on top of the tabs in the root Stack → back arrow → Home.
 
+### Assignment 4: Product data and reusable cards
+
+| Requirement | How it is built |
+| --- | --- |
+| Product model | `src/data/products.ts` exports `Product = { id, categoryId, name, price, quantity, image }` with a numeric `price` |
+| Catalog | 51 campus products across all 8 categories, at least 4 per category, and every `categoryId` matches a real `Category.id` |
+| Reusable card | `src/components/ProductCard.tsx` takes `product: Product` and `onAdd: (product: Product) => void`, and shows the photo, name (2 lines max), pack size, ₹ price and an ADD button |
+| Filtering | The category screen runs `products.filter((product) => product.categoryId === id)` and renders the matches with a `ScrollView` and `.map`, keyed by `product.id` |
+| ADD placeholder | ADD shows a product specific alert such as "Lizol Floor Cleaner, ₹199 · 750 ml, Cart is coming soon". There is no cart state |
+| Unknown category | `/category/999` still shows "Category not found" |
+
+Prices live in the data as numbers. The ₹ sign is only added in the UI. Tapping a card body opens the product sheet with the description and related items.
+
 ### Extra: debounced product search
 
 Built on top of the A2 search box, after the `assignment-2` tag.
@@ -113,7 +126,7 @@ The app loads its catalog from [`db.json`](db.json), served straight from this r
 https://raw.githubusercontent.com/Manasvi-247/campusstore-mobile/main/db.json
 ```
 
-It holds 8 categories and 42 products: Late Night Snacks, Drinks & Chai, Stationery, Study Gear, Bottles & Mugs, Hostel Room, Personal Care and Laundry & Cleaning (the last two get their products in A4). Each product has a name, brand or category label, pack size, ₹ price, photo, description, search `tags` and a `trending` flag. The 10 trending products appear in the swipeable strip on Home, and tapping one opens a product sheet with an ADD placeholder. Edit `db.json` and push, and the app picks up the change within about 5 minutes. If the request fails, the app falls back to the copy of `db.json` bundled with the app, and the header shows "Showing saved picks" instead of "Live from CampusStore API".
+It holds 8 categories and 51 products: Late Night Snacks, Drinks & Chai, Stationery, Study Gear, Bottles & Mugs, Hostel Room, Personal Care and Laundry & Cleaning. Each product has a name, brand or category label, pack size, ₹ price, photo, description, search `tags` and a `trending` flag. The 10 trending products appear in the swipeable strip on Home, and tapping one opens a product sheet with an ADD placeholder. Edit `db.json` and push, and the app picks up the change within about 5 minutes. If the request fails, the app falls back to the copy of `db.json` bundled with the app, and the header shows "Showing saved picks" instead of "Live from CampusStore API".
 
 ## Design
 
@@ -158,6 +171,7 @@ src/
     ProductCard.tsx    reusable product card with ADD
   data/
     categories.ts      Category type and campus categories
+    products.ts        Product type and campus products
     catalog.ts         Product type, catalog API URL
     search.ts          product search and ranking
   hooks/
@@ -180,7 +194,7 @@ db.json                categories and products
 - [x] **A1** Static Home shell
 - [x] **A2** Controlled search and reusable category grid
 - [x] **A3** Stack, tabs and dynamic category screen
-- [ ] **A4** Typed products, category filtering and product card
+- [x] **A4** Typed products, category filtering and product card
 - [ ] **A5** FlatList catalog with empty and invalid states
 
 ## Image credits
