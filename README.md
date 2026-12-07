@@ -63,10 +63,24 @@ Everything sits in a `SafeAreaView`, all styles live in `StyleSheet.create`, and
 | Controlled search | `searchQuery` state with `useState`, bound to the `TextInput` through `value` and `onChangeText` |
 | Clear button | A ✕ `Pressable` that only renders while the input is not empty, and resets `searchQuery` to `''` |
 | Search preview | "Searching for “…”" appears only when `searchQuery.trim()` is not empty. Nothing is filtered yet |
-| Category data | `src/data/categories.ts` exports the `Category` type `{ id, name, image }` and 6 campus categories |
+| Category data | `src/data/categories.ts` exports the `Category` type `{ id, name, image }` and 8 campus categories |
 | Reusable card | `src/components/CategoryCard.tsx` takes `category: Category` and `onPress: (category: Category) => void`, and renders an image, the name and an accessible `Pressable` |
 | Data driven grid | Home renders `categories.map(...)` with `key={category.id}` in a 2 column grid built with `flexWrap` |
 | Tap feedback | Tapping a card shows an alert with that category's name (`Alert.alert` on phones, `window.alert` on web) |
+
+### Assignment 3: Category navigation
+
+| Requirement | How it is built |
+| --- | --- |
+| Stack and tabs | `src/app/_layout.tsx` is the root `Stack`. `src/app/(tabs)/_layout.tsx` renders the native tab bar with Home, Explore and Cart |
+| One dynamic screen | `src/app/category/[id].tsx` serves every category. There are no per category screen files |
+| Navigation | Tapping a `CategoryCard` calls `router.push({ pathname: '/category/[id]', params: { id: category.id } })` |
+| Reading the ID | `useLocalSearchParams<{ id: string }>()` reads the ID, and `categories.find((item) => item.id === id)` looks up the category |
+| Title and placeholder | `Stack.Screen` sets the header title to `category?.name ?? 'Category'`. The screen shows the category photo, name, ID and a "Products coming next" card |
+| Invalid ID | `/category/999` shows a "Category not found" view with a Back to Home button instead of crashing |
+| Back | The header back arrow returns to Home with the tabs, search and grid as they were |
+
+**Navigation flow:** Home tab → tap a category card → `/category/[id]` opens on top of the tabs in the root Stack → back arrow → Home.
 
 ### Extra: debounced product search
 
@@ -87,7 +101,7 @@ The app loads its catalog from [`db.json`](db.json), served straight from this r
 https://raw.githubusercontent.com/Manasvi-247/campusstore-mobile/main/db.json
 ```
 
-It holds 6 categories and 42 products: Late Night Snacks, Drinks & Chai, Stationery, Study Gear, Bottles & Mugs and Hostel Room. Each product has a name, brand or category label, pack size, ₹ price, photo, description, search `tags` and a `trending` flag. The 10 trending products appear in the swipeable strip on Home, and tapping one opens a product sheet with an ADD placeholder. Edit `db.json` and push, and the app picks up the change within about 5 minutes. If the request fails, the app falls back to the copy of `db.json` bundled with the app, and the header shows "Showing saved picks" instead of "Live from CampusStore API".
+It holds 8 categories and 42 products: Late Night Snacks, Drinks & Chai, Stationery, Study Gear, Bottles & Mugs, Hostel Room, Personal Care and Laundry & Cleaning (the last two get their products in A4). Each product has a name, brand or category label, pack size, ₹ price, photo, description, search `tags` and a `trending` flag. The 10 trending products appear in the swipeable strip on Home, and tapping one opens a product sheet with an ADD placeholder. Edit `db.json` and push, and the app picks up the change within about 5 minutes. If the request fails, the app falls back to the copy of `db.json` bundled with the app, and the header shows "Showing saved picks" instead of "Live from CampusStore API".
 
 ## Design
 
@@ -153,7 +167,7 @@ db.json                categories and products
 
 - [x] **A1** Static Home shell
 - [x] **A2** Controlled search and reusable category grid
-- [ ] **A3** Stack, tabs and dynamic category screen
+- [x] **A3** Stack, tabs and dynamic category screen
 - [ ] **A4** Typed products, category filtering and product card
 - [ ] **A5** FlatList catalog with empty and invalid states
 

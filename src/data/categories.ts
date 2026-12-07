@@ -35,4 +35,14 @@ export const categories: Category[] = [
     name: 'Hostel Room',
     image: 'https://images.unsplash.com/photo-1511461744085-90a4d1c66be3?w=400&h=400&fit=crop&q=80',
   },
+  {
+    id: 'personal-care',
+    name: 'Personal Care',
+    image: 'https://images.openfoodfacts.org/images/products/890/139/660/2309/front_en.3.400.jpg',
+  },
+  {
+    id: 'laundry',
+    name: 'Laundry & Cleaning',
+    image: 'https://images.openfoodfacts.org/images/products/890/910/605/0426/front_en.3.400.jpg',
+  },
 ];

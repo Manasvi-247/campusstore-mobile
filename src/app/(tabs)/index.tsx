@@ -21,7 +21,6 @@ import { Product } from '@/data/catalog';
 import { categories, Category } from '@/data/categories';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { showAlert } from '@/utils/notify';
 import { useAppTheme } from '@/theme/AppTheme';
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -37,7 +36,7 @@ export default function HomeScreen() {
   const router = useRouter();
 
   const handleCategoryPress = (category: Category) => {
-    showAlert(category.name, 'Category pages arrive in the next update.');
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
   };
 
   return (

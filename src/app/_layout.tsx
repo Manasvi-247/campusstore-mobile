@@ -20,6 +20,7 @@ function ThemedApp() {
         }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="search" />
+        <Stack.Screen name="category/[id]" />
       </Stack>
     </ThemeProvider>
   );
