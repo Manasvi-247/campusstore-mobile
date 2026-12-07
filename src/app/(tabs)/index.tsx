@@ -1,9 +1,8 @@
+import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState } from 'react';
 import {
-  Alert,
   Image,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,24 +13,31 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
+import ProductSheet from '@/components/ProductSheet';
+import SearchResults from '@/components/SearchResults';
 import TrendingStrip from '@/components/TrendingStrip';
 import { Palette, ThemeColors } from '@/constants/palette';
+import { Product } from '@/data/catalog';
 import { categories, Category } from '@/data/categories';
+import { useCatalog } from '@/hooks/use-catalog';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { showAlert } from '@/utils/notify';
 import { useAppTheme } from '@/theme/AppTheme';
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 export default function HomeScreen() {
   const { scheme, colors, toggleScheme } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
+  const debouncedQuery = useDebouncedValue(trimmedQuery, SEARCH_DEBOUNCE_MS);
+  const { catalog, isLive } = useCatalog();
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const router = useRouter();
 
   const handleCategoryPress = (category: Category) => {
-    const message = 'Category pages arrive in the next update.';
-    if (Platform.OS === 'web') {
-      window.alert(`${category.name}\n\n${message}`);
-    } else {
-      Alert.alert(category.name, message);
-    }
+    showAlert(category.name, 'Category pages arrive in the next update.');
   };
 
   return (
@@ -115,6 +121,17 @@ export default function HomeScreen() {
           </View>
         )}
 
+        {trimmedQuery.length > 0 && (
+          <SearchResults
+            query={debouncedQuery}
+            isPending={debouncedQuery !== trimmedQuery}
+            catalog={catalog}
+            onSelect={setSelectedProduct}
+            onSuggestion={setSearchQuery}
+            onViewAll={(query) => router.push({ pathname: '/search', params: { q: query } })}
+          />
+        )}
+
         <View style={styles.heroWrap}>
           <View style={styles.heroShadow} />
           <View style={styles.heroCard}>
@@ -162,7 +179,7 @@ export default function HomeScreen() {
           />
         </View>
 
-        <TrendingStrip />
+        <TrendingStrip catalog={catalog} isLive={isLive} onSelect={setSelectedProduct} />
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Shop by Category</Text>
@@ -203,6 +220,13 @@ export default function HomeScreen() {
           <Text style={styles.footerArrow}>⟶</Text>
         </View>
       </ScrollView>
+
+      <ProductSheet
+        product={selectedProduct}
+        catalog={catalog}
+        onSelect={setSelectedProduct}
+        onClose={() => setSelectedProduct(null)}
+      />
     </SafeAreaView>
   );
 }

@@ -68,6 +68,17 @@ Everything sits in a `SafeAreaView`, all styles live in `StyleSheet.create`, and
 | Data driven grid | Home renders `categories.map(...)` with `key={category.id}` in a 2 column grid built with `flexWrap` |
 | Tap feedback | Tapping a card shows an alert with that category's name (`Alert.alert` on phones, `window.alert` on web) |
 
+### Extra: debounced product search
+
+Built on top of the A2 search box, after the `assignment-2` tag.
+
+- `src/hooks/use-debounced-value.ts` waits 300 ms after the last keystroke before searching (capped at 2 seconds), so typing stays instant and the search runs once per pause.
+- `src/data/search.ts` matches every typed word against the product name, brand, category and search tags, ignoring case. Name matches rank first, then brand, then tags, so "chai" lists Parle-G and Tata Tea before other drinks.
+- `src/components/SearchResults.tsx` shows a "Searching…" line while waiting, the result count and rows with photo, brand, pack size and price, or a confused cat with suggestion chips when nothing matches.
+- Tapping a result opens the same product sheet as the trending cards. Home now loads the catalog once with `src/hooks/use-catalog.ts` and shares it with the trending strip, search and sheet.
+- The Home panel shows the top 4 matches and a **View all N results** button. It pushes `src/app/search.tsx` (`/search?q=chai`), a full page with its own debounced search box, a back button, the result count and a two column `FlatList` of reusable `ProductCard`s. Cards open the product sheet, ADD shows a product specific "cart is coming soon" alert, and an odd last card keeps its half width.
+- To push pages on top of the tabs, the root `src/app/_layout.tsx` is now a `Stack`, and Home, Explore and Cart live in `src/app/(tabs)/` with `(tabs)/_layout.tsx` rendering the tab bar.
+
 ## Catalog data
 
 The app loads its catalog from [`db.json`](db.json), served straight from this repo:
@@ -117,9 +128,17 @@ src/
     TrendingStrip.tsx  swipeable trending products
     ProductSheet.tsx   product details sheet
     CategoryCard.tsx   reusable category card
+    SearchResults.tsx  debounced search results
+    ProductCard.tsx    reusable product card with ADD
   data/
     categories.ts      Category type and campus categories
     catalog.ts         Product type, catalog API URL
+    search.ts          product search and ranking
+  hooks/
+    use-catalog.ts     loads the catalog API with fallback
+    use-debounced-value.ts
+  utils/
+    notify.ts          alert helper for phone and web
   constants/
     palette.ts         brand colors, light and dark themes
   theme/

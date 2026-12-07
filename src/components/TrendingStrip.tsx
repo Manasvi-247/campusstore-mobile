@@ -1,34 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Palette, ThemeColors } from '@/constants/palette';
-import ProductSheet from '@/components/ProductSheet';
-import { Catalog, CATALOG_API_URL, Product, savedCatalog } from '@/data/catalog';
+import { Catalog, Product } from '@/data/catalog';
 import { useAppTheme } from '@/theme/AppTheme';
 
 const CARD_COLORS = [Palette.lime, Palette.purple, Palette.white];
 
-export default function TrendingStrip() {
+type TrendingStripProps = {
+  catalog: Catalog;
+  isLive: boolean;
+  onSelect: (product: Product) => void;
+};
+
+export default function TrendingStrip({ catalog, isLive, onSelect }: TrendingStripProps) {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const [catalog, setCatalog] = useState<Catalog>(savedCatalog);
-  const [isLive, setIsLive] = useState(false);
-  const [selected, setSelected] = useState<Product | null>(null);
-
   const trending = catalog.products.filter((product) => product.trending);
-
-  useEffect(() => {
-    fetch(CATALOG_API_URL)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Request failed: ${response.status}`);
-        return response.json();
-      })
-      .then((data: Catalog) => {
-        setCatalog(data);
-        setIsLive(true);
-      })
-      .catch(() => setIsLive(false));
-  }, []);
 
   return (
     <View style={styles.section}>
@@ -53,7 +41,7 @@ export default function TrendingStrip() {
         {trending.map((item, index) => (
           <Pressable
             key={item.id}
-            onPress={() => setSelected(item)}
+            onPress={() => onSelect(item)}
             accessibilityRole="button"
             accessibilityLabel={`${item.name}, ₹${item.price}`}
             style={[styles.card, { backgroundColor: CARD_COLORS[index % CARD_COLORS.length] }]}>
@@ -77,13 +65,6 @@ export default function TrendingStrip() {
           </Pressable>
         ))}
       </ScrollView>
-
-      <ProductSheet
-        product={selected}
-        catalog={catalog}
-        onSelect={setSelected}
-        onClose={() => setSelected(null)}
-      />
     </View>
   );
 }
