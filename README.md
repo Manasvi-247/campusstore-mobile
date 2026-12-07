@@ -56,6 +56,18 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 
 Everything sits in a `SafeAreaView`, all styles live in `StyleSheet.create`, and every string is wrapped in `Text`.
 
+### Assignment 2: Interactive Home and category grid
+
+| Requirement | How it is built |
+| --- | --- |
+| Controlled search | `searchQuery` state with `useState`, bound to the `TextInput` through `value` and `onChangeText` |
+| Clear button | A ✕ `Pressable` that only renders while the input is not empty, and resets `searchQuery` to `''` |
+| Search preview | "Searching for “…”" appears only when `searchQuery.trim()` is not empty. Nothing is filtered yet |
+| Category data | `src/data/categories.ts` exports the `Category` type `{ id, name, image }` and 6 campus categories |
+| Reusable card | `src/components/CategoryCard.tsx` takes `category: Category` and `onPress: (category: Category) => void`, and renders an image, the name and an accessible `Pressable` |
+| Data driven grid | Home renders `categories.map(...)` with `key={category.id}` in a 2 column grid built with `flexWrap` |
+| Tap feedback | Tapping a card shows an alert with that category's name (`Alert.alert` on phones, `window.alert` on web) |
+
 ## Catalog data
 
 The app loads its catalog from [`db.json`](db.json), served straight from this repo:
@@ -104,8 +116,10 @@ src/
     app-tabs.web.tsx   web tab bar
     TrendingStrip.tsx  swipeable trending products
     ProductSheet.tsx   product details sheet
+    CategoryCard.tsx   reusable category card
   data/
-    catalog.ts         Category and Product types, API URL
+    categories.ts      Category type and campus categories
+    catalog.ts         Product type, catalog API URL
   constants/
     palette.ts         brand colors, light and dark themes
   theme/
@@ -119,7 +133,7 @@ db.json                categories and products
 ## Roadmap
 
 - [x] **A1** Static Home shell
-- [ ] **A2** Controlled search and reusable category grid
+- [x] **A2** Controlled search and reusable category grid
 - [ ] **A3** Stack, tabs and dynamic category screen
 - [ ] **A4** Typed products, category filtering and product card
 - [ ] **A5** FlatList catalog with empty and invalid states

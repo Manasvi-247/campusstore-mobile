@@ -1,15 +1,38 @@
 import { StatusBar } from 'expo-status-bar';
-import { useMemo } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import {
+  Alert,
+  Image,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
 import TrendingStrip from '@/components/TrendingStrip';
 import { Palette, ThemeColors } from '@/constants/palette';
+import { categories, Category } from '@/data/categories';
 import { useAppTheme } from '@/theme/AppTheme';
 
 export default function HomeScreen() {
   const { scheme, colors, toggleScheme } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  const handleCategoryPress = (category: Category) => {
+    const message = 'Category pages arrive in the next update.';
+    if (Platform.OS === 'web') {
+      window.alert(`${category.name}\n\n${message}`);
+    } else {
+      Alert.alert(category.name, message);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
@@ -65,11 +88,32 @@ export default function HomeScreen() {
           <Text style={styles.searchIcon}>⌕</Text>
           <TextInput
             style={styles.searchInput}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
             placeholder="Search pens, snacks, bottles, lamps..."
             placeholderTextColor="#8A8A8A"
             returnKeyType="search"
+            accessibilityLabel="Search CampusStore"
           />
+          {searchQuery.length > 0 && (
+            <Pressable
+              style={styles.clearButton}
+              onPress={() => setSearchQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search">
+              <Text style={styles.clearText}>✕</Text>
+            </Pressable>
+          )}
         </View>
+
+        {trimmedQuery.length > 0 && (
+          <View style={styles.searchPreview}>
+            <Text style={styles.searchPreviewLabel}>Searching for</Text>
+            <Text style={styles.searchPreviewQuery} numberOfLines={1}>
+              “{trimmedQuery}”
+            </Text>
+          </View>
+        )}
 
         <View style={styles.heroWrap}>
           <View style={styles.heroShadow} />
@@ -131,6 +175,12 @@ export default function HomeScreen() {
           snacks for late study nights, bottles for the long walk across campus, and room essentials
           that make your hostel feel like home.
         </Text>
+
+        <View style={styles.categoryGrid}>
+          {categories.map((category) => (
+            <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
+          ))}
+        </View>
 
         <View style={styles.promoCard}>
           <View style={styles.promoTextBlock}>
@@ -311,6 +361,44 @@ const createStyles = (colors: ThemeColors) =>
       fontSize: 16,
       height: '100%',
     },
+    clearButton: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      backgroundColor: Palette.ink,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginLeft: 8,
+    },
+    clearText: {
+      color: Palette.white,
+      fontSize: 13,
+      fontWeight: '900',
+    },
+    searchPreview: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      alignSelf: 'flex-start',
+      maxWidth: '100%',
+      backgroundColor: Palette.purple,
+      borderRadius: 999,
+      paddingVertical: 8,
+      paddingHorizontal: 14,
+      marginTop: 12,
+      transform: [{ rotate: '-1deg' }],
+    },
+    searchPreviewLabel: {
+      color: Palette.ink,
+      fontSize: 13,
+      fontWeight: '600',
+      marginRight: 6,
+    },
+    searchPreviewQuery: {
+      flexShrink: 1,
+      color: Palette.ink,
+      fontSize: 14,
+      fontWeight: '900',
+    },
     heroWrap: {
       marginTop: 32,
       marginBottom: 8,
@@ -477,6 +565,12 @@ const createStyles = (colors: ThemeColors) =>
       lineHeight: 22,
       marginTop: 10,
     },
+    categoryGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      marginTop: 18,
+    },
     promoCard: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -484,7 +578,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: 24,
       paddingLeft: 20,
       paddingVertical: 18,
-      marginTop: 24,
+      marginTop: 10,
     },
     promoTextBlock: {
       flex: 1,

@@ -1,10 +1,5 @@
 import db from '../../db.json';
-
-export type Category = {
-  id: string;
-  name: string;
-  image: string;
-};
+import { Category } from './categories';
 
 export type Product = {
   id: string;
