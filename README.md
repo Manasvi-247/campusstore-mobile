@@ -9,7 +9,7 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 ![Expo](https://img.shields.io/badge/Expo-58-181818?style=for-the-badge&logo=expo&logoColor=D8FF54)
 ![React Native](https://img.shields.io/badge/React%20Native-0.88-181818?style=for-the-badge&logo=react&logoColor=C575F8)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-181818?style=for-the-badge&logo=typescript&logoColor=D8FF54)
-![Milestone](https://img.shields.io/badge/Milestone-6%20of%2010-C575F8?style=for-the-badge)
+![Milestone](https://img.shields.io/badge/Milestone-7%20of%2010-C575F8?style=for-the-badge)
 
 </div>
 
@@ -173,6 +173,43 @@ GET  /rest/v1/products?select=id   401  42501 permission denied for table produc
 POST /rest/v1/category             401  42501 permission denied for table category
 ```
 
+### Assignment 7: Seed data and SQL queries
+
+The original campus catalogue now lives in Supabase: **8 categories and 51 products**.
+
+- **Batch seed:** [`database/seed.sql`](database/seed.sql) inserts the 8 categories and 50 products. Each product finds its category by **name** with a `JOIN`, so the seed never assumes IDs are 1, 2, 3 (in this project they start at 4, because the A6 tests used the first few).
+- **No duplicates:** categories use `ON CONFLICT (name) DO NOTHING` and products use `WHERE NOT EXISTS`, so running the seed twice adds nothing.
+- **Manual insert:** Dark Fantasy Choco Fills was left out of the seed and added by hand in Table Editor, choosing Late Night Snacks from the foreign key dropdown. It became row 55.
+- **Odd counts for later UI tests:** Late Night Snacks 11, Stationery 7, Laundry & Cleaning 5.
+- **Data quality:** numeric prices, pack sizes such as `500 ml` or `Pack of 10`, and HTTPS photos. Steel Scissors was seeded with a placeholder clearly labelled *Temporary photo*, which query 7a then replaces.
+
+<p>
+  <img src="docs/screenshots/a7-manual-insert-form.png" alt="Table Editor insert form for Dark Fantasy Choco Fills" width="49%" />
+  <img src="docs/screenshots/a7-manual-insert-row.png" alt="Dark Fantasy row 55 after insert, 51 records" width="49%" />
+</p>
+
+**Query results** from [`database/queries.sql`](database/queries.sql), run one by one in the SQL Editor:
+
+| # | Question | Result | Evidence |
+| --- | --- | --- | --- |
+| 1a | All categories | 8 rows | [screenshot](docs/screenshots/a7-q1a-categories.png) |
+| 1b | All products | 51 rows | [screenshot](docs/screenshots/a7-q1b-products.png) |
+| 2 | Products in Stationery (ID looked up by name) | 7 rows | [screenshot](docs/screenshots/a7-q2-stationery.png) |
+| 3 | `ILIKE '%choco%'` | 3 rows: Dairy Milk Chocolate, Dark Fantasy Choco Fills, Hide & Seek Choco Chip | [screenshot](docs/screenshots/a7-q3-choco-search.png) |
+| 4a | Under ₹100, cheapest first | 29 rows, from Glucose Biscuits ₹5 | [screenshot](docs/screenshots/a7-q4a-under-100.png) |
+| 4b | All products by ascending price | 51 rows, ₹5 to ₹1299 | [screenshot](docs/screenshots/a7-q4b-sorted-by-price.png) |
+| 5 | `JOIN` products to category names | 51 rows with a category column | [screenshot](docs/screenshots/a7-q5-join-category.png) |
+| 6 | `LEFT JOIN` + `GROUP BY` count per category | Snacks 11, Stationery 7, four aisles with 6, Laundry 5, Personal Care 4 | [screenshot](docs/screenshots/a7-q6-count-per-category.png) |
+| 7a | Targeted `UPDATE ... WHERE` name and category | exactly 1 row changed (id 26, Steel Scissors) | [screenshot](docs/screenshots/a7-q7a-update-image.png) |
+| 7b | Verify the update | Steel Scissors has the real photo; no placeholder rows remain | [screenshot](docs/screenshots/a7-q7b-verify-update.png) |
+
+<p>
+  <img src="docs/screenshots/a7-q6-count-per-category.png" alt="Count per category query result" width="49%" />
+  <img src="docs/screenshots/a7-q7a-update-image.png" alt="Targeted update returns exactly one row" width="49%" />
+</p>
+
+The `LEFT JOIN` in query 6 keeps a category in the list with a count of 0 even if it has no products yet. A plain `JOIN` would drop it.
+
 ## TypeScript models
 
 ```ts
@@ -299,6 +336,8 @@ docs/
 db.json                categories and products
 database/
   schema.sql           Supabase tables, keys, constraints, RLS
+  seed.sql             8 categories and 50 products, safe to re-run
+  queries.sql          A7 SQL exercises
   tests/               controlled constraint tests
 .env.example           blank Supabase settings (real .env is not committed)
 ```
@@ -311,7 +350,7 @@ database/
 - [x] **A4** Typed products, category filtering and product card
 - [x] **A5** FlatList catalog with empty and invalid states
 - [x] **A6** Supabase schema with constraints and RLS
-- [ ] **A7** Seed data and SQL queries
+- [x] **A7** Seed data and SQL queries
 - [ ] **A8** Read-only Data API, tested in Postman
 - [ ] **A9** Live categories on Home
 - [ ] **A10** Live products on category pages
