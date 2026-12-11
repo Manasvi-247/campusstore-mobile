@@ -41,7 +41,7 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 
 ## Demo videos
 
-Each video is under 45 seconds, recorded from the code at that assignment's tag. A1 to A3 were recorded from the web build; A4 and A5 run natively on an Android emulator in Expo Go, with code shown in an editor view read straight from the tagged files with real line numbers. They show the app in a phone frame with step captions, the real folder structure, code snippets read straight from the tagged source, and the network requests captured live while recording (API calls, image hosts and console errors).
+Each video is under 45 seconds, recorded from the code at that assignment's tag. A1 to A3 were recorded from the web build; A4 and A5 run natively on an Android emulator in Expo Go, with code shown in an editor view read straight from the tagged files with real line numbers. A6 to A8 are database milestones, so their videos show the tagged SQL, the Supabase SQL Editor and Table Editor results, and live curl requests made with the publishable key (redacted). They show the app in a phone frame with step captions, the real folder structure, code snippets read straight from the tagged source, and the network requests captured live while recording (API calls, image hosts and console errors).
 
 | Assignment | Video | What it covers |
 | --- | --- | --- |
@@ -50,6 +50,9 @@ Each video is under 45 seconds, recorded from the code at that assignment's tag.
 | A3 | [a3-demo.mp4](docs/demos/a3-demo.mp4) | Stack and tabs structure, `router.push` to `/category/[id]`, header title, Category not found, Back, catalog API request |
 | A4 | [a4-demo.mp4](docs/demos/a4-demo.mp4) | Runs natively on Android in Expo Go: Metro bundling, `Product` type, `ProductCard` props, `products.filter`, `ScrollView` + `map`, native ADD alert, per aisle products |
 | A5 | [a5-demo.mp4](docs/demos/a5-demo.mp4) | Runs natively on Android in Expo Go: two column `FlatList` code, odd last card, native ADD alert, `ListEmptyComponent`, Category not found, final project tree |
+| A6 | [a6-demo.mp4](docs/demos/a6-demo.mp4) | `schema.sql` tables, keys, `CHECK` and RLS, the controlled constraint tests, all 11 PASS results from the SQL Editor, and the committed `database/` folder |
+| A7 | [a7-demo.mp4](docs/demos/a7-demo.mp4) | Re-runnable `seed.sql`, the manual Table Editor insert (id 55, 51 records), and SQL Editor results for `ILIKE`, `JOIN`, `LEFT JOIN` + `count` and the targeted image `UPDATE` with its check |
+| A8 | [a8-demo.mp4](docs/demos/a8-demo.mp4) | Read-only grants and RLS policies, all 13 PASS checks from `a8-verify.sql`, live curl reads with the publishable key (8 / 51 / 7 / 29 rows), and guest writes denied with `42501` while the price stays ₹75 |
 | A9 | [a9-demo.mp4](docs/demos/a9-demo.mp4) | Web build at phone size: `utils/supabase.ts`, `.env.example` and the one category request, live categories, `useEffect` fetch code, `/category/11` navigation, a category renamed in Supabase, error card with Try again, empty state |
 | A10 | [a10-demo.mp4](docs/demos/a10-demo.mp4) | Tap a live category, loading state, both Supabase requests leaving together, the `Promise.all` and `maybeSingle()` code, 5 live products with an odd last card, the spacer cell code, product sheet, not found, empty aisle, request error with Try again, and the project tree with no local data |
 
@@ -404,14 +407,72 @@ Cat stickers bring the personality: a confused cat next to the headline, a cat p
 
 The palette lives in `src/constants/palette.ts`.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph App["Expo app (phone or web)"]
+        H["Home<br/>src/app/(tabs)/index.tsx"]
+        C["Category<br/>src/app/category/[id].tsx"]
+        U["useCatalog<br/>trending, search, sheet"]
+        S["utils/supabase.ts<br/>createClient(URL, publishable key)"]
+    end
+    subgraph Supa["Supabase project"]
+        API["Data API<br/>/rest/v1"]
+        G["Grants<br/>SELECT only for anon"]
+        R["RLS policies<br/>categories: all rows<br/>products: is_available"]
+        DB[("PostgreSQL<br/>category 1 to many products")]
+    end
+    H --> S
+    C --> S
+    U --> S
+    S -- "HTTPS + apikey header" --> API --> G --> R --> DB
+```
+
+- **Screens own their data.** Home asks for categories, the category screen asks for one category plus its products, and `useCatalog` loads the full product list for trending, search and the product sheet. Each shows its own loading, error and empty state.
+- **One client.** `utils/supabase.ts` is the only place the URL and key are read. If either is missing it exports `null` and a setup message, and every screen shows that message.
+- **Security lives in the database.** The app holds only the publishable key. Grants decide which operations a guest may run (reads only), and row policies decide which rows they see. Writes are refused with `42501` no matter what the app sends. Details in [Assignment 8](#assignment-8-read-only-data-api).
+- **Types match columns.** `Category` and `Product` in `src/types/` use the database column names. `src/utils/rows.ts` converts numeric IDs to strings for Expo Router and `price` to a number.
+
 ## Run it
+
+**1. Set up the database (once)**
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In the project's **SQL Editor**, run these files from [`database/`](database) in order:
+
+| Order | File | What it does |
+| --- | --- | --- |
+| 1 | `schema.sql` | `category` and `products` tables, keys, constraints, RLS on |
+| 2 | `seed.sql` | 8 categories and 50 products (safe to re-run) |
+| 3 | `security.sql` | read-only grants and the two RLS policies |
+| 4 | `extras.sql` | label, description, tags and trending for the Home extras |
+
+`queries.sql` and the files in `database/tests/` are optional checks; `tests/a8-verify.sql` prints a PASS table for the security setup.
+
+**2. Add the environment values**
+
+```bash
+cp .env.example .env
+```
+
+Fill in the two values from **Project Settings > API Keys** (Project URL and the **publishable** key):
+
+```bash
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_KEY=
+```
+
+Never use the secret or service-role key here: anything with `EXPO_PUBLIC_` is bundled into the app and can be read by anyone. `.env` is ignored by git.
+
+**3. Start the app**
 
 ```bash
 npm install
 npx expo start
 ```
 
-Scan the QR code with Expo Go, or press `a` for Android, `i` for iOS, `w` for web.
+Scan the QR code with Expo Go, or press `a` for Android, `i` for iOS, `w` for web. After changing `.env`, restart with `npx expo start --clear` so the new values are bundled.
 
 ## Folder structure
 
