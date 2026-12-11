@@ -18,7 +18,7 @@ import ProductSheet from '@/components/ProductSheet';
 import SearchResults from '@/components/SearchResults';
 import TrendingStrip from '@/components/TrendingStrip';
 import { Palette, ThemeColors } from '@/constants/palette';
-import { CatalogProduct } from '@/data/catalog';
+import type { ProductDetails } from '@/types/product';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import type { Category } from '@/types/category';
@@ -33,8 +33,8 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
   const debouncedQuery = useDebouncedValue(trimmedQuery, SEARCH_DEBOUNCE_MS);
-  const { catalog, isLive } = useCatalog();
-  const [selectedProduct, setSelectedProduct] = useState<CatalogProduct | null>(null);
+  const { catalog, status: catalogStatus, error: catalogError } = useCatalog();
+  const [selectedProduct, setSelectedProduct] = useState<ProductDetails | null>(null);
   const router = useRouter();
   const [categoryList, setCategoryList] = useState<Category[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(supabase !== null);
@@ -218,7 +218,12 @@ export default function HomeScreen() {
           />
         </View>
 
-        <TrendingStrip catalog={catalog} isLive={isLive} onSelect={setSelectedProduct} />
+        <TrendingStrip
+          catalog={catalog}
+          status={catalogStatus}
+          error={catalogError}
+          onSelect={setSelectedProduct}
+        />
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Shop by Category</Text>

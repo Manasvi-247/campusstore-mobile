@@ -16,10 +16,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '@/components/ProductCard';
 import ProductSheet from '@/components/ProductSheet';
 import { Palette, ThemeColors } from '@/constants/palette';
-import { CatalogProduct } from '@/data/catalog';
-import { Product } from '@/data/products';
-import { searchProducts } from '@/data/search';
 import { useCatalog } from '@/hooks/use-catalog';
+import type { Product, ProductDetails } from '@/types/product';
+import { searchProducts } from '@/utils/search';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useAppTheme } from '@/theme/AppTheme';
 import { showAlert } from '@/utils/notify';
@@ -38,7 +37,7 @@ export default function SearchScreen() {
   const trimmedQuery = query.trim();
   const debouncedQuery = useDebouncedValue(trimmedQuery, SEARCH_DEBOUNCE_MS);
   const isPending = debouncedQuery !== trimmedQuery;
-  const [selectedProduct, setSelectedProduct] = useState<CatalogProduct | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<ProductDetails | null>(null);
 
   const results = useMemo(
     () => searchProducts(catalog.products, catalog.categories, debouncedQuery),

@@ -1,40 +1,88 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useMemo, useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import ProductCard from '@/components/ProductCard';
 import ProductSheet from '@/components/ProductSheet';
 import { Palette, ThemeColors } from '@/constants/palette';
-import { CatalogProduct, savedCatalog } from '@/data/catalog';
-import { categories } from '@/data/categories';
-import { Product, products } from '@/data/products';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useAppTheme } from '@/theme/AppTheme';
+import type { Category } from '@/types/category';
+import type { Product, ProductDetails } from '@/types/product';
 import { showAlert } from '@/utils/notify';
+import { friendlyError, toCategory, toProduct, withoutDetails } from '@/utils/rows';
+import { supabase, supabaseConfigError } from '../../../utils/supabase';
+
+type AisleResult = {
+  id: string;
+  category: Category | null;
+  products: Product[];
+  error: string;
+};
+
+type GridItem = { key: string; product: Product | null };
 
 export default function CategoryScreen() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id = '' } = useLocalSearchParams<{ id: string }>();
   const { scheme, colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const category = categories.find((item) => item.id === id);
-  const categoryProducts = products.filter((product) => product.categoryId === id);
+  const isValidId = /^\d+$/.test(id);
+  const [result, setResult] = useState<AisleResult | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    if (!supabase || !isValidId) return;
+
+    let active = true;
+    Promise.all([
+      supabase.from('category').select('id,name,image').eq('id', id).maybeSingle(),
+      supabase
+        .from('products')
+        .select('id,name,image,category_id,quantity,price')
+        .eq('category_id', id)
+        .order('name'),
+    ]).then(([categoryResult, productResult]) => {
+      if (!active) return;
+      const failure = categoryResult.error ?? productResult.error;
+      setResult({
+        id,
+        category: categoryResult.data ? toCategory(categoryResult.data) : null,
+        products: (productResult.data ?? []).map(toProduct),
+        error: failure ? friendlyError(failure.message) : '',
+      });
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [id, isValidId, reloadKey]);
+
+  const current = result?.id === id ? result : null;
+  const configError = supabase ? '' : supabaseConfigError;
+  const isLoading = !configError && isValidId && !current;
+  const requestError = configError || current?.error || '';
+  const category = current && !current.error ? current.category : null;
+  const categoryProducts = category ? current?.products ?? [] : [];
+  const isNotFound = !isValidId || (current !== null && !current.error && !current.category);
+
+  const gridItems: GridItem[] = categoryProducts.map((product) => ({ key: `product-${product.id}`, product }));
+  if (gridItems.length % 2 !== 0) gridItems.push({ key: 'empty-column', product: null });
 
   const { catalog } = useCatalog();
-  const [selected, setSelected] = useState<CatalogProduct | null>(null);
+  const [selected, setSelected] = useState<ProductDetails | null>(null);
   const detailsFor = (product: Product) =>
-    catalog.products.find((item) => item.id === product.id) ??
-    savedCatalog.products.find((item) => item.id === product.id);
-  const labelFor = (product: Product) => detailsFor(product)?.label;
+    catalog.products.find((item) => item.id === product.id) ?? withoutDetails(product);
 
   const handleAdd = (product: Product) => {
     showAlert(product.name, `₹${product.price} · ${product.quantity}\n\nCart is coming soon.`);
   };
 
-  const openDetails = (product: Product) => {
-    setSelected(detailsFor(product) ?? null);
+  const retry = () => {
+    setResult(null);
+    setReloadKey((key) => key + 1);
   };
 
   const goHome = () => {
@@ -42,11 +90,13 @@ export default function CategoryScreen() {
     else router.replace('/');
   };
 
+  const title = category?.name ?? (isLoading ? 'Loading' : isNotFound ? 'Not found' : 'Category');
+
   return (
     <View style={styles.screen}>
       <Stack.Screen
         options={{
-          title: category?.name ?? 'Category',
+          title,
           headerShown: true,
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.text,
@@ -56,20 +106,68 @@ export default function CategoryScreen() {
       />
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
 
-      {category ? (
+      {isLoading ? (
+        <View style={styles.notFound}>
+          <ActivityIndicator color={Palette.purple} size="large" />
+          <Text style={styles.stateTitle}>Loading aisle</Text>
+          <Text style={styles.notFoundText}>Fetching the latest products from CampusStore.</Text>
+        </View>
+      ) : requestError ? (
+        <View style={styles.notFound}>
+          <Image
+            source={require('@/assets/images/stickers/cat-question.png')}
+            style={styles.notFoundCat}
+            resizeMode="contain"
+            accessibilityLabel="Confused cat sticker"
+          />
+          <Text style={styles.notFoundTitle}>Could not load this aisle</Text>
+          <Text style={styles.notFoundText}>{requestError}</Text>
+          {supabase && (
+            <Pressable
+              style={styles.button}
+              onPress={retry}
+              accessibilityRole="button"
+              accessibilityLabel="Try loading this aisle again">
+              <Text style={styles.buttonText}>Try again</Text>
+            </Pressable>
+          )}
+        </View>
+      ) : isNotFound || !category ? (
+        <View style={styles.notFound}>
+          <Image
+            source={require('@/assets/images/stickers/cat-question.png')}
+            style={styles.notFoundCat}
+            resizeMode="contain"
+            accessibilityLabel="Confused cat sticker"
+          />
+          <Text style={styles.notFoundTitle}>Category not found</Text>
+          <Text style={styles.notFoundText}>
+            There is no CampusStore aisle with the ID “{id}”.
+          </Text>
+          <Pressable
+            style={styles.button}
+            onPress={goHome}
+            accessibilityRole="button"
+            accessibilityLabel="Back to Home">
+            <Text style={styles.buttonText}>Back to Home</Text>
+          </Pressable>
+        </View>
+      ) : (
         <FlatList
-          data={categoryProducts}
+          data={gridItems}
           renderItem={({ item }) => (
             <View style={styles.cell}>
-              <ProductCard
-                product={item}
-                label={labelFor(item)}
-                onAdd={handleAdd}
-                onPress={openDetails}
-              />
+              {item.product && (
+                <ProductCard
+                  product={item.product}
+                  label={detailsFor(item.product).label || undefined}
+                  onAdd={handleAdd}
+                  onPress={(product) => setSelected(detailsFor(product))}
+                />
+              )}
             </View>
           )}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item) => item.key}
           numColumns={2}
           columnWrapperStyle={styles.column}
           contentContainerStyle={styles.content}
@@ -103,26 +201,6 @@ export default function CategoryScreen() {
             </View>
           }
         />
-      ) : (
-        <View style={styles.notFound}>
-          <Image
-            source={require('@/assets/images/stickers/cat-question.png')}
-            style={styles.notFoundCat}
-            resizeMode="contain"
-            accessibilityLabel="Confused cat sticker"
-          />
-          <Text style={styles.notFoundTitle}>Category not found</Text>
-          <Text style={styles.notFoundText}>
-            There is no CampusStore aisle with the ID “{id}”.
-          </Text>
-          <Pressable
-            style={styles.button}
-            onPress={goHome}
-            accessibilityRole="button"
-            accessibilityLabel="Back to Home">
-            <Text style={styles.buttonText}>Back to Home</Text>
-          </Pressable>
-        </View>
       )}
 
       <ProductSheet
@@ -190,11 +268,12 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 18,
     },
     column: {
-      justifyContent: 'space-between',
+      gap: 12,
       marginBottom: 12,
     },
     cell: {
-      width: '48.5%',
+      flex: 1,
+      minWidth: 0,
     },
     placeholder: {
       alignItems: 'center',
@@ -232,6 +311,12 @@ const createStyles = (colors: ThemeColors) =>
       width: 180,
       height: 160,
       transform: [{ rotate: '-6deg' }],
+    },
+    stateTitle: {
+      color: colors.text,
+      fontSize: 22,
+      fontWeight: '900',
+      marginTop: 16,
     },
     notFoundTitle: {
       color: colors.text,

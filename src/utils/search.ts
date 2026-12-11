@@ -1,7 +1,7 @@
 import type { Category } from '@/types/category';
-import { CatalogProduct } from './catalog';
+import type { ProductDetails } from '@/types/product';
 
-function score(product: CatalogProduct, query: string) {
+function score(product: ProductDetails, query: string) {
   const name = product.name.toLowerCase();
   if (name.startsWith(query)) return 4;
   if (name.includes(query)) return 3;
@@ -10,14 +10,14 @@ function score(product: CatalogProduct, query: string) {
   return 0;
 }
 
-export function searchProducts(products: CatalogProduct[], categories: Category[], query: string) {
+export function searchProducts(products: ProductDetails[], categories: Category[], query: string) {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return [];
   const words = normalized.split(/\s+/);
 
   return products
     .filter((product) => {
-      const categoryName = categories.find((item) => item.id === product.categoryId)?.name ?? '';
+      const categoryName = categories.find((item) => item.id === product.category_id)?.name ?? '';
       const haystack = [product.name, product.label, categoryName, ...product.tags]
         .join(' ')
         .toLowerCase();

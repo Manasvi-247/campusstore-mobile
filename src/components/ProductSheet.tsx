@@ -14,19 +14,20 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Palette, ThemeColors } from '@/constants/palette';
-import { Catalog, CatalogProduct } from '@/data/catalog';
+import type { Catalog } from '@/types/catalog';
+import type { ProductDetails } from '@/types/product';
 import { useAppTheme } from '@/theme/AppTheme';
 
 type ProductSheetProps = {
-  product: CatalogProduct | null;
+  product: ProductDetails | null;
   catalog: Catalog;
-  onSelect: (product: CatalogProduct) => void;
+  onSelect: (product: ProductDetails) => void;
   onClose: () => void;
 };
 
 type MiniCardProps = {
-  product: CatalogProduct;
-  onPress: (product: CatalogProduct) => void;
+  product: ProductDetails;
+  onPress: (product: ProductDetails) => void;
 };
 
 function MiniCard({ product, onPress }: MiniCardProps) {
@@ -158,12 +159,12 @@ export default function ProductSheet({ product, catalog, onSelect, onClose }: Pr
     extrapolate: 'clamp',
   });
 
-  const category = catalog.categories.find((item) => item.id === product?.categoryId);
+  const category = catalog.categories.find((item) => item.id === product?.category_id);
   const sameCategory = catalog.products.filter(
-    (item) => item.categoryId === product?.categoryId && item.id !== product?.id,
+    (item) => item.category_id === product?.category_id && item.id !== product?.id,
   );
   const alsoGrab = catalog.products.filter(
-    (item) => item.trending && item.categoryId !== product?.categoryId,
+    (item) => item.trending && item.category_id !== product?.category_id,
   );
 
   return (
@@ -203,7 +204,7 @@ export default function ProductSheet({ product, catalog, onSelect, onClose }: Pr
 
             <Text style={styles.description}>{product.description}</Text>
 
-            <Text style={styles.sectionTitle}>CatalogProduct details</Text>
+            <Text style={styles.sectionTitle}>ProductDetails details</Text>
             <View style={styles.detailsCard}>
               <View style={styles.detailRow}>
                 <Text style={styles.detailKey}>Category</Text>

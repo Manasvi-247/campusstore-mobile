@@ -9,7 +9,7 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 ![Expo](https://img.shields.io/badge/Expo-58-181818?style=for-the-badge&logo=expo&logoColor=D8FF54)
 ![React Native](https://img.shields.io/badge/React%20Native-0.88-181818?style=for-the-badge&logo=react&logoColor=C575F8)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-181818?style=for-the-badge&logo=typescript&logoColor=D8FF54)
-![Milestone](https://img.shields.io/badge/Milestone-9%20of%2010-C575F8?style=for-the-badge)
+![Milestone](https://img.shields.io/badge/Milestone-10%20of%2010-C575F8?style=for-the-badge)
 
 </div>
 
@@ -51,6 +51,7 @@ Each video is under 45 seconds, recorded from the code at that assignment's tag.
 | A4 | [a4-demo.mp4](docs/demos/a4-demo.mp4) | Runs natively on Android in Expo Go: Metro bundling, `Product` type, `ProductCard` props, `products.filter`, `ScrollView` + `map`, native ADD alert, per aisle products |
 | A5 | [a5-demo.mp4](docs/demos/a5-demo.mp4) | Runs natively on Android in Expo Go: two column `FlatList` code, odd last card, native ADD alert, `ListEmptyComponent`, Category not found, final project tree |
 | A9 | [a9-demo.mp4](docs/demos/a9-demo.mp4) | Web build at phone size: `utils/supabase.ts`, `.env.example` and the one category request, live categories, `useEffect` fetch code, `/category/11` navigation, a category renamed in Supabase, error card with Try again, empty state |
+| A10 | [a10-demo.mp4](docs/demos/a10-demo.mp4) | Tap a live category, loading state, both Supabase requests leaving together, the `Promise.all` and `maybeSingle()` code, 5 live products with an odd last card, the spacer cell code, product sheet, not found, empty aisle, request error with Try again, and the project tree with no local data |
 
 On the web build, `Alert.alert` does nothing, so the app uses `window.alert`. Browser dialogs cannot be screen recorded, so the A2 video draws that alert's text as an on-screen dialog.
 
@@ -284,7 +285,50 @@ Home now loads its categories from Supabase instead of a bundled array. The camp
 | Database edit | Renamed Hostel Room to Hostel Room Essentials in the SQL Editor, reloaded Home, then renamed it back | Home showed the new name with no code change ([screenshot](docs/screenshots/a9-home-renamed.png)) |
 | Navigation | Tapping live cards | `/category/4` (11 products), `/category/6` (7), `/category/11` (5); `/category/999` still shows "Category not found" |
 
-**Temporary limitation (until A10):** the category screen still reads its name and products from the local A5 arrays. To keep it working with real database IDs, the local records now use the seeded IDs (`'4'` for Late Night Snacks through `'11'` for Laundry & Cleaning) instead of slugs like `'snacks'`. A10 removes those local files completely.
+At this milestone the category screen still read the local A5 arrays, which used the seeded IDs (`'4'` to `'11'`). A10 below replaces them.
+
+### Assignment 10: Live products on category pages
+
+The category screen now loads its aisle from Supabase, and every bundled copy of the catalogue is gone. Change a price, photo or product in the database and the app shows it on the next visit.
+
+- **Typed model:** [`src/types/product.ts`](src/types/product.ts) defines `Product = { id, name, image, category_id, quantity, price }`, matching the column names. `categoryId` is renamed to `category_id` everywhere.
+- **Two queries at once:** [`src/app/category/[id].tsx`](src/app/category/%5Bid%5D.tsx) runs `Promise.all` with
+  - `from('category').select('id,name,image').eq('id', id).maybeSingle()`, which gives one object or `null` (no error for a missing row), and
+  - `from('products').select('id,name,image,category_id,quantity,price').eq('category_id', id)`.
+- **Normalised rows:** [`src/utils/rows.ts`](src/utils/rows.ts) turns database IDs into strings and `price` into a number before anything renders.
+- **Refetch and stale guard:** the effect depends on `id`. Each result is stored with the `id` it belongs to, so the previous aisle never flashes while the next one loads, and an `active` flag drops a response that arrives after the screen changed.
+- **Four separate states:** loading spinner, request error (with Try again), "Category not found" (no row, or an ID that is not a number, which sends no request at all), and "No products yet" for a real aisle with zero rows. A missing `.env` shows the readable setup message instead of crashing.
+- **Grid:** a two column `FlatList` of the same `ProductCard`, keyed by `product-<id>`, with the aisle title, the real product count and `ListEmptyComponent`. When the count is odd, one layout-only `{ key: 'empty-column', product: null }` cell fills the last row so the final card keeps its half width. No fake product is added.
+- **No local fallbacks:** `src/data/categories.ts`, `src/data/products.ts`, `src/data/catalog.ts` and `db.json` are deleted. The trending strip, search and product sheet now read the same Supabase catalogue through `src/hooks/use-catalog.ts`, and the strip shows "Live from Supabase", a loading line or the error, never saved data. ADD is still an alert.
+
+<p>
+  <img src="docs/screenshots/a10-aisle.png" alt="Laundry and Cleaning aisle with live products" width="24%" />
+  <img src="docs/screenshots/a10-odd-count.png" alt="Odd last product keeps its half width" width="24%" />
+  <img src="docs/screenshots/a10-loading.png" alt="Loading aisle" width="24%" />
+  <img src="docs/screenshots/a10-empty.png" alt="Real aisle with no products" width="24%" />
+</p>
+<p>
+  <img src="docs/screenshots/a10-error.png" alt="Request error with Try again" width="24%" />
+  <img src="docs/screenshots/a10-not-found.png" alt="Category not found for ID 999" width="24%" />
+  <img src="docs/screenshots/a10-trending.png" alt="Trending strip live from Supabase" width="24%" />
+</p>
+
+**How each state was tested**
+
+| Case | How | Result |
+| --- | --- | --- |
+| Live aisles | `/category/4`, `/6`, `/11`, `/5` | 11, 7, 5 and 6 products, matching the database counts |
+| Parallel requests | Network log while opening `/category/11` | category and products requests start in the same millisecond |
+| Odd counts | 11, 7 and 5 product aisles | every card measured 147 px wide, including the last one |
+| Loading | Products request held back | spinner and "Loading aisle" |
+| Request error | Products request answered with `500` | error card with the message; Try again reloads the 5 products |
+| Network error | Products request blocked | "Cannot reach CampusStore right now" |
+| Not found | `/category/999` and `/category/abc` | "Category not found" with Back to Home |
+| Empty aisle | Products request answered with `[]` (database untouched) | "0 products in this aisle" and "No products yet" |
+| ADD | Tap ADD on Lizol | alert "Lizol Floor Cleaner, ₹199 · 750 ml, Cart is coming soon." |
+| Home extras | Home and search after deleting `db.json` | 10 live trending cards; "chips" finds 2 results |
+
+**Extra: browsing details in Supabase.** The trending strip, search tags and product sheet text used to come from `db.json`. [`database/extras.sql`](database/extras.sql) adds `label`, `description`, `tags` and `trending` columns to `products` and fills them for all 51 rows (10 trending), so they could move into the database too. It is safe to re-run, and the A8 read-only policies already cover the new columns.
 
 ## TypeScript models
 
@@ -296,18 +340,18 @@ export type Category = {
   image: string;
 };
 
-// src/data/products.ts
+// src/types/product.ts
 export type Product = {
   id: string;
-  categoryId: string; // matches Category.id, a database ID such as '4' until A10
   name: string;
-  price: number; // ₹ is added only in the UI
-  quantity: string;
   image: string;
+  category_id: string; // matches Category.id
+  quantity: string;
+  price: number; // ₹ is added only in the UI
 };
 
-// src/data/catalog.ts (API extras for trending, search and the product sheet)
-export type CatalogProduct = Product & {
+// extra columns from database/extras.sql, for trending, search and the product sheet
+export type ProductDetails = Product & {
   label: string;
   description: string;
   tags: string[];
@@ -335,7 +379,7 @@ export type CatalogProduct = Product & {
 Built on top of the A2 search box, after the `assignment-2` tag.
 
 - `src/hooks/use-debounced-value.ts` waits 300 ms after the last keystroke before searching (capped at 2 seconds), so typing stays instant and the search runs once per pause.
-- `src/data/search.ts` matches every typed word against the product name, brand, category and search tags, ignoring case. Name matches rank first, then brand, then tags, so "chai" lists Parle-G and Tata Tea before other drinks.
+- `src/utils/search.ts` matches every typed word against the product name, brand, category and search tags, ignoring case. Name matches rank first, then brand, then tags, so "chai" lists Parle-G and Tata Tea before other drinks.
 - `src/components/SearchResults.tsx` shows a "Searching…" line while waiting, the result count and rows with photo, brand, pack size and price, or a confused cat with suggestion chips when nothing matches.
 - Tapping a result opens the same product sheet as the trending cards. Home now loads the catalog once with `src/hooks/use-catalog.ts` and shares it with the trending strip, search and sheet.
 - The Home panel shows the top 4 matches and a **View all N results** button. It pushes `src/app/search.tsx` (`/search?q=chai`), a full page with its own debounced search box, a back button, the result count and a two column `FlatList` of reusable `ProductCard`s. Cards open the product sheet, ADD shows a product specific "cart is coming soon" alert, and an odd last card keeps its half width.
@@ -343,13 +387,7 @@ Built on top of the A2 search box, after the `assignment-2` tag.
 
 ## Catalog data
 
-The app loads its catalog from [`db.json`](db.json), served straight from this repo:
-
-```text
-https://raw.githubusercontent.com/Manasvi-247/campusstore-mobile/main/db.json
-```
-
-It holds 8 categories and 51 products: Late Night Snacks, Drinks & Chai, Stationery, Study Gear, Bottles & Mugs, Hostel Room, Personal Care and Laundry & Cleaning. Each product has a name, brand or category label, pack size, ₹ price, photo, description, search `tags` and a `trending` flag. The 10 trending products appear in the swipeable strip on Home, and tapping one opens a product sheet with an ADD placeholder. Edit `db.json` and push, and the app picks up the change within about 5 minutes. If the request fails, the app falls back to the copy of `db.json` bundled with the app, and the header shows "Showing saved picks" instead of "Live from CampusStore API".
+Everything comes from the Supabase project: 8 categories and 51 products (Late Night Snacks, Drinks & Chai, Stationery, Study Gear, Bottles & Mugs, Hostel Room, Personal Care and Laundry & Cleaning). Each product has a name, brand or category label, pack size, ₹ price, photo, description, search `tags` and a `trending` flag. The 10 trending products appear in the swipeable strip on Home, and tapping one opens a product sheet with an ADD placeholder. The app only reads through the publishable key; the tables, seed data and policies are in [`database/`](database). There is no bundled copy, so if Supabase cannot be reached each screen says so instead of showing old data.
 
 ## Design
 
@@ -392,18 +430,17 @@ src/
     CategoryCard.tsx   reusable category card
     SearchResults.tsx  debounced search results
     ProductCard.tsx    reusable product card with ADD
-  data/
-    categories.ts      local A5 categories, Category page only until A10
-    products.ts        Product type and campus products
-    catalog.ts         Product type, catalog API URL
-    search.ts          product search and ranking
   hooks/
-    use-catalog.ts     loads the catalog API with fallback
+    use-catalog.ts     loads the Supabase catalogue for Home, search and the sheet
     use-debounced-value.ts
   types/
     category.ts        Category type shared by Home and cards
+    product.ts         Product and ProductDetails types
+    catalog.ts         Catalog type
   utils/
     notify.ts          alert helper for phone and web
+    rows.ts            database row to app type, friendly errors
+    search.ts          product search and ranking
   constants/
     palette.ts         brand colors, light and dark themes
   theme/
@@ -411,7 +448,6 @@ src/
 assets/images/stickers/  cat stickers
 docs/
   screenshots/
-db.json                categories and products
 utils/
   supabase.ts          Supabase client from EXPO_PUBLIC env values
 database/
@@ -419,6 +455,7 @@ database/
   seed.sql             8 categories and 50 products, safe to re-run
   queries.sql          A7 SQL exercises
   security.sql         read-only grants and RLS policies
+  extras.sql           label, description, tags, trending columns
   postman/             A8 request collection
   tests/               controlled constraint tests
 .env.example           blank Supabase settings (real .env is not committed)
@@ -435,7 +472,7 @@ database/
 - [x] **A7** Seed data and SQL queries
 - [x] **A8** Read-only Data API, tested in Postman
 - [x] **A9** Live categories on Home
-- [ ] **A10** Live products on category pages
+- [x] **A10** Live products on category pages
 
 ## Image credits
 

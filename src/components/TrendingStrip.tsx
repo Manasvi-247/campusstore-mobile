@@ -2,18 +2,21 @@ import { useMemo } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Palette, ThemeColors } from '@/constants/palette';
-import { Catalog, CatalogProduct } from '@/data/catalog';
+import type { CatalogStatus } from '@/hooks/use-catalog';
+import type { Catalog } from '@/types/catalog';
+import type { ProductDetails } from '@/types/product';
 import { useAppTheme } from '@/theme/AppTheme';
 
 const CARD_COLORS = [Palette.lime, Palette.purple, Palette.white];
 
 type TrendingStripProps = {
   catalog: Catalog;
-  isLive: boolean;
-  onSelect: (product: CatalogProduct) => void;
+  status: CatalogStatus;
+  error: string;
+  onSelect: (product: ProductDetails) => void;
 };
 
-export default function TrendingStrip({ catalog, isLive, onSelect }: TrendingStripProps) {
+export default function TrendingStrip({ catalog, status, error, onSelect }: TrendingStripProps) {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const trending = catalog.products.filter((product) => product.trending);
@@ -27,8 +30,14 @@ export default function TrendingStrip({ catalog, isLive, onSelect }: TrendingStr
         </View>
       </View>
       <View style={styles.sourceRow}>
-        <View style={[styles.sourceDot, isLive && styles.sourceDotLive]} />
-        <Text style={styles.sourceText}>{isLive ? 'Live from CampusStore API' : 'Showing saved picks'}</Text>
+        <View style={[styles.sourceDot, status === 'ready' && styles.sourceDotLive]} />
+        <Text style={styles.sourceText} numberOfLines={2}>
+          {status === 'ready'
+            ? 'Live from Supabase'
+            : status === 'loading'
+              ? 'Loading trending picks'
+              : `Trending unavailable. ${error}`}
+        </Text>
       </View>
 
       <ScrollView
@@ -116,6 +125,7 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: Palette.lime,
     },
     sourceText: {
+      flex: 1,
       color: colors.textMuted,
       fontSize: 12,
     },

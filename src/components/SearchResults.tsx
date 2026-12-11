@@ -2,8 +2,9 @@ import { useMemo } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Palette, ThemeColors } from '@/constants/palette';
-import { Catalog, CatalogProduct } from '@/data/catalog';
-import { searchProducts } from '@/data/search';
+import type { Catalog } from '@/types/catalog';
+import type { ProductDetails } from '@/types/product';
+import { searchProducts } from '@/utils/search';
 import { useAppTheme } from '@/theme/AppTheme';
 
 const SUGGESTIONS = ['maggi', 'chai', 'notebook', 'bottle', 'chocolate'];
@@ -13,7 +14,7 @@ type SearchResultsProps = {
   query: string;
   isPending: boolean;
   catalog: Catalog;
-  onSelect: (product: CatalogProduct) => void;
+  onSelect: (product: ProductDetails) => void;
   onSuggestion: (word: string) => void;
   onViewAll: (query: string) => void;
 };
