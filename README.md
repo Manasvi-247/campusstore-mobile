@@ -9,7 +9,7 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 ![Expo](https://img.shields.io/badge/Expo-58-181818?style=for-the-badge&logo=expo&logoColor=D8FF54)
 ![React Native](https://img.shields.io/badge/React%20Native-0.88-181818?style=for-the-badge&logo=react&logoColor=C575F8)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-181818?style=for-the-badge&logo=typescript&logoColor=D8FF54)
-![Milestone](https://img.shields.io/badge/Milestone-7%20of%2010-C575F8?style=for-the-badge)
+![Milestone](https://img.shields.io/badge/Milestone-8%20of%2010-C575F8?style=for-the-badge)
 
 </div>
 
@@ -210,6 +210,44 @@ The original campus catalogue now lives in Supabase: **8 categories and 51 produ
 
 The `LEFT JOIN` in query 6 keeps a category in the list with a count of 0 even if it has no products yet. A plain `JOIN` would drop it.
 
+### Assignment 8: Read-only Data API
+
+Anyone with the app can read the catalogue, but nobody outside the database can create, change or delete it.
+
+**Which key goes where**
+
+- The app only ever gets the **project URL** and the **publishable key**. They are public by design, because every phone that installs the app carries them.
+- The **database password** and the **secret / service-role key** bypass grants and row policies. Anything shipped in a client can be extracted, so they never go in the app, in `.env.example`, in Postman exports or in screenshots.
+
+**Three layers, three different questions**
+
+| Layer | Question it answers | CampusStore setting |
+| --- | --- | --- |
+| Table exposure | Can the API reach this table at all? | `public` schema is exposed by the Data API |
+| Privileges (`GRANT`) | Which operations may this role attempt? | `anon` and `authenticated`: `SELECT` only; insert, update and delete revoked |
+| Row policies (RLS) | Which rows may an allowed operation touch? | all categories; products only where `is_available` is true |
+
+A guest write fails at the privilege layer with `42501 permission denied`, before any row policy runs. Exposure alone gives nothing away.
+
+Files: [`database/security.sql`](database/security.sql) sets the grants and policies (safe to re-run, no duplicate policies). [`database/tests/a8-verify.sql`](database/tests/a8-verify.sql) checks everything in one run. [`database/postman/campusstore-a8.postman_collection.json`](database/postman/campusstore-a8.postman_collection.json) holds the requests with automatic tests; its URL and key variables are blank.
+
+**Database checks:** all 13 pass, including the availability demo. Steel Scissors is hidden, the public role sees 50 rows, and then the product is restored to 51.
+
+<img src="docs/screenshots/a8-verify-results.png" alt="A8 verify script, 13 PASS rows" width="720" />
+
+**API checks** with only the publishable key ([full results](database/tests/a8-api-results.md)):
+
+```text
+GET    /category                         200  8 rows
+GET    /products                         200  51 rows
+GET    /products?category_id=eq.6       200  7 rows (Stationery)
+GET    /products?price=lt.100&order=price.asc   200  29 rows, cheapest first
+PATCH  /products?id=eq.26  {"price":75}  401  42501 permission denied
+GET    /products?id=eq.26                200  Steel Scissors still 75.00
+POST   /products                         401  42501 permission denied
+DELETE /category?id=eq.6                 401  42501 permission denied
+```
+
 ## TypeScript models
 
 ```ts
@@ -338,6 +376,8 @@ database/
   schema.sql           Supabase tables, keys, constraints, RLS
   seed.sql             8 categories and 50 products, safe to re-run
   queries.sql          A7 SQL exercises
+  security.sql         read-only grants and RLS policies
+  postman/             A8 request collection
   tests/               controlled constraint tests
 .env.example           blank Supabase settings (real .env is not committed)
 ```
@@ -351,7 +391,7 @@ database/
 - [x] **A5** FlatList catalog with empty and invalid states
 - [x] **A6** Supabase schema with constraints and RLS
 - [x] **A7** Seed data and SQL queries
-- [ ] **A8** Read-only Data API, tested in Postman
+- [x] **A8** Read-only Data API, tested in Postman
 - [ ] **A9** Live categories on Home
 - [ ] **A10** Live products on category pages
 

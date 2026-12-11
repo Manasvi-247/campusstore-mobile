@@ -1,0 +1,366 @@
+{
+  "info": {
+    "name": "CampusStore A8 Data API",
+    "description": "Read-only CampusStore catalogue tests. Set baseUrl and publishableKey in a Postman environment; never use a secret or service-role key.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET all categories",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/category?select=id,name,image&order=id.asc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "category"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "id,name,image"
+            },
+            {
+              "key": "order",
+              "value": "id.asc"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json();",
+              "pm.test(\"returns a JSON array\", () => pm.expect(rows).to.be.an(\"array\"));",
+              "pm.test(\"8 categories\", () => pm.expect(rows.length).to.eql(8));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. GET all products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/products?select=id,name,quantity,price,category_id&order=id.asc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "id,name,quantity,price,category_id"
+            },
+            {
+              "key": "order",
+              "value": "id.asc"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json();",
+              "pm.test(\"returns a JSON array\", () => pm.expect(rows).to.be.an(\"array\"));",
+              "pm.test(\"51 available products\", () => pm.expect(rows.length).to.eql(51));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. GET products in Stationery (category_id 6)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/products?select=id,name,price,category_id&category_id=eq.{{stationeryId}}&order=name.asc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "id,name,price,category_id"
+            },
+            {
+              "key": "category_id",
+              "value": "eq.{{stationeryId}}"
+            },
+            {
+              "key": "order",
+              "value": "name.asc"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json();",
+              "pm.test(\"returns a JSON array\", () => pm.expect(rows).to.be.an(\"array\"));",
+              "pm.test(\"every row is in the requested category\", () => rows.forEach((r) => pm.expect(String(r.category_id)).to.eql(pm.variables.get(\"stationeryId\"))));",
+              "pm.test(\"7 stationery products\", () => pm.expect(rows.length).to.eql(7));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. GET products under 100, cheapest first",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/products?select=id,name,price&price=lt.100&order=price.asc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "id,name,price"
+            },
+            {
+              "key": "price",
+              "value": "lt.100"
+            },
+            {
+              "key": "order",
+              "value": "price.asc"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json();",
+              "pm.test(\"returns a JSON array\", () => pm.expect(rows).to.be.an(\"array\"));",
+              "pm.test(\"all prices under 100\", () => rows.forEach((r) => pm.expect(Number(r.price)).to.be.below(100)));",
+              "pm.test(\"sorted ascending\", () => rows.slice(1).forEach((r, i) => pm.expect(Number(r.price)).to.be.at.least(Number(rows[i].price))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. PATCH price as guest (must be denied)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Prefer",
+            "value": "return=representation"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"price\":75}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/products?id=eq.{{scissorsId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "eq.{{scissorsId}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"write is denied (401/403)\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));",
+              "pm.test(\"permission denied error 42501\", () => pm.expect(pm.response.json().code).to.eql(\"42501\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. GET the product again (unchanged)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/products?select=id,name,price&id=eq.{{scissorsId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "select",
+              "value": "id,name,price"
+            },
+            {
+              "key": "id",
+              "value": "eq.{{scissorsId}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"price is still 75\", () => pm.expect(Number(pm.response.json()[0].price)).to.eql(75));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. POST a product as guest (must be denied)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Free Laptop\",\"image\":\"https://example.com/x.png\",\"quantity\":\"1 unit\",\"price\":0,\"category_id\":6}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "products"
+          ],
+          "query": []
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"insert is denied (401/403)\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "publishableKey",
+      "value": ""
+    },
+    {
+      "key": "stationeryId",
+      "value": "6"
+    },
+    {
+      "key": "scissorsId",
+      "value": "26"
+    }
+  ]
+}
