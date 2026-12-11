@@ -1,42 +1,42 @@
 {
   "categories": [
     {
-      "id": "snacks",
+      "id": "4",
       "name": "Late Night Snacks",
       "image": "https://images.openfoodfacts.org/images/products/890/105/885/1298/front_en.31.400.jpg"
     },
     {
-      "id": "drinks",
+      "id": "5",
       "name": "Drinks & Chai",
       "image": "https://images.openfoodfacts.org/images/products/890/257/910/3415/front_en.20.400.jpg"
     },
     {
-      "id": "stationery",
+      "id": "6",
       "name": "Stationery",
       "image": "https://images.unsplash.com/photo-1612367980327-7454a7276aa7?w=400&h=400&fit=crop&q=80"
     },
     {
-      "id": "study-gear",
+      "id": "7",
       "name": "Study Gear",
       "image": "https://images.unsplash.com/photo-1574607383077-47ddc2dc51c4?w=400&h=400&fit=crop&q=80"
     },
     {
-      "id": "bottles",
+      "id": "8",
       "name": "Bottles & Mugs",
       "image": "https://images.unsplash.com/photo-1625708458528-802ec79b1ed8?w=400&h=400&fit=crop&q=80"
     },
     {
-      "id": "room-essentials",
+      "id": "9",
       "name": "Hostel Room",
       "image": "https://images.unsplash.com/photo-1511461744085-90a4d1c66be3?w=400&h=400&fit=crop&q=80"
     },
     {
-      "id": "personal-care",
+      "id": "10",
       "name": "Personal Care",
       "image": "https://images.openfoodfacts.org/images/products/890/139/660/2309/front_en.3.400.jpg"
     },
     {
-      "id": "laundry",
+      "id": "11",
       "name": "Laundry & Cleaning",
       "image": "https://images.openfoodfacts.org/images/products/890/910/605/0426/front_en.3.400.jpg"
     }
@@ -44,7 +44,7 @@
   "products": [
     {
       "id": "snk-maggi",
-      "categoryId": "snacks",
+      "categoryId": "4",
       "name": "2-Minute Masala Noodles",
       "label": "Maggi",
       "quantity": "70 g",
@@ -63,7 +63,7 @@
     },
     {
       "id": "snk-parle-g",
-      "categoryId": "snacks",
+      "categoryId": "4",
       "name": "Glucose Biscuits",
       "label": "Parle-G",
       "quantity": "45 g",
@@ -81,7 +81,7 @@
     },
     {
       "id": "snk-lays-magic-masala",
-      "categoryId": "snacks",
+      "categoryId": "4",
       "name": "India's Magic Masala",
       "label": "Lay's",
       "quantity": "90 g",
@@ -99,7 +99,7 @@
     },
     {
       "id": "snk-dairy-milk",
-      "categoryId": "snacks",
+      "categoryId": "4",
       "name": "Dairy Milk Chocolate",
       "label": "Cadbury",
       "quantity": "13.2 g",
@@ -116,7 +116,7 @@
     },
     {
       "id": "snk-mad-angles",
-      "categoryId": "snacks",
+      "categoryId": "4",
       "name": "Mad Angles Achaari Masti",
       "label": "Bingo",
       "quantity": "30 g",
@@ -134,7 +134,7 @@
     },
     {
       "id": "snk-good-day",
-      "categoryId": "snacks",
+      "categoryId": "4",
       "name": "Good Day Cashew Cookies",
       "label": "Britannia",
       "quantity": "75 g",
@@ -151,7 +151,7 @@
     },
     {
       "id": "snk-aloo-bhujia",
-      "categoryId": "snacks",
+      "categoryId": "4",
       "name": "Aloo Bhujia",
       "label": "Haldiram's",
       "quantity": "200 g",
@@ -169,7 +169,7 @@
     },
     {
       "id": "snk-hide-and-seek",
-      "categoryId": "snacks",
+      "categoryId": "4",
       "name": "Hide & Seek Choco Chip",
       "label": "Parle",
       "quantity": "100 g",
@@ -187,7 +187,7 @@
     },
     {
       "id": "snk-kitkat",
-      "categoryId": "snacks",
+      "categoryId": "4",
       "name": "KitKat Wafer Bar",
       "label": "Nestle",
       "quantity": "22.1 g",
@@ -204,7 +204,7 @@
     },
     {
       "id": "snk-marie-gold",
-      "categoryId": "snacks",
+      "categoryId": "4",
       "name": "Marie Gold Biscuits",
       "label": "Britannia",
       "quantity": "68 g",
@@ -222,7 +222,7 @@
     },
     {
       "id": "snk-dark-fantasy",
-      "categoryId": "snacks",
+      "categoryId": "4",
       "name": "Dark Fantasy Choco Fills",
       "label": "Sunfeast",
       "quantity": "75 g",
@@ -240,7 +240,7 @@
     },
     {
       "id": "drk-amul-kool",
-      "categoryId": "drinks",
+      "categoryId": "5",
       "name": "Kool Kesar Milk",
       "label": "Amul",
       "quantity": "180 ml",
@@ -258,7 +258,7 @@
     },
     {
       "id": "drk-nescafe-classic",
-      "categoryId": "drinks",
+      "categoryId": "5",
       "name": "Classic Instant Coffee",
       "label": "Nescafe",
       "quantity": "45 g",
@@ -276,7 +276,7 @@
     },
     {
       "id": "drk-frooti",
-      "categoryId": "drinks",
+      "categoryId": "5",
       "name": "Frooti Mango Drink",
       "label": "Parle Agro",
       "quantity": "150 ml",
@@ -294,7 +294,7 @@
     },
     {
       "id": "drk-bisleri",
-      "categoryId": "drinks",
+      "categoryId": "5",
       "name": "Packaged Drinking Water",
       "label": "Bisleri",
       "quantity": "2 L",
@@ -311,7 +311,7 @@
     },
     {
       "id": "drk-coca-cola",
-      "categoryId": "drinks",
+      "categoryId": "5",
       "name": "Coca-Cola",
       "label": "Coca-Cola",
       "quantity": "250 ml",
@@ -329,7 +329,7 @@
     },
     {
       "id": "drk-tata-tea-gold",
-      "categoryId": "drinks",
+      "categoryId": "5",
       "name": "Tata Tea Gold",
       "label": "Tata",
       "quantity": "500 g",
@@ -347,7 +347,7 @@
     },
     {
       "id": "sta-spiral-notebook",
-      "categoryId": "stationery",
+      "categoryId": "6",
       "name": "Spiral Notebook, A5 Ruled",
       "label": "Stationery",
       "quantity": "200 pages",
@@ -365,7 +365,7 @@
     },
     {
       "id": "sta-ballpoint-pen",
-      "categoryId": "stationery",
+      "categoryId": "6",
       "name": "Ballpoint Pen",
       "label": "Stationery",
       "quantity": "1 pen",
@@ -383,7 +383,7 @@
     },
     {
       "id": "sta-highlighter",
-      "categoryId": "stationery",
+      "categoryId": "6",
       "name": "Neon Highlighter",
       "label": "Stationery",
       "quantity": "1 pen",
@@ -400,7 +400,7 @@
     },
     {
       "id": "sta-sticky-notes",
-      "categoryId": "stationery",
+      "categoryId": "6",
       "name": "Sticky Notes, Yellow",
       "label": "Stationery",
       "quantity": "100 sheets",
@@ -417,7 +417,7 @@
     },
     {
       "id": "sta-hb-pencils",
-      "categoryId": "stationery",
+      "categoryId": "6",
       "name": "HB Pencils",
       "label": "Stationery",
       "quantity": "Pack of 10",
@@ -434,7 +434,7 @@
     },
     {
       "id": "sta-scissors",
-      "categoryId": "stationery",
+      "categoryId": "6",
       "name": "Steel Scissors",
       "label": "Stationery",
       "quantity": "1 pair",
@@ -451,7 +451,7 @@
     },
     {
       "id": "sta-file-folders",
-      "categoryId": "stationery",
+      "categoryId": "6",
       "name": "Pastel File Folders",
       "label": "Stationery",
       "quantity": "Set of 3",
@@ -469,7 +469,7 @@
     },
     {
       "id": "gear-wireless-headphones",
-      "categoryId": "study-gear",
+      "categoryId": "7",
       "name": "Wireless Headphones",
       "label": "Study gear",
       "quantity": "1 unit",
@@ -487,7 +487,7 @@
     },
     {
       "id": "gear-calculator",
-      "categoryId": "study-gear",
+      "categoryId": "7",
       "name": "Scientific Calculator",
       "label": "Study gear",
       "quantity": "1 unit",
@@ -505,7 +505,7 @@
     },
     {
       "id": "gear-desk-lamp",
-      "categoryId": "study-gear",
+      "categoryId": "7",
       "name": "Desk Lamp, Adjustable Arm",
       "label": "Study gear",
       "quantity": "1 unit",
@@ -523,7 +523,7 @@
     },
     {
       "id": "gear-backpack",
-      "categoryId": "study-gear",
+      "categoryId": "7",
       "name": "College Backpack",
       "label": "Study gear",
       "quantity": "25 L",
@@ -540,7 +540,7 @@
     },
     {
       "id": "gear-usb-drive",
-      "categoryId": "study-gear",
+      "categoryId": "7",
       "name": "USB Flash Drive",
       "label": "Study gear",
       "quantity": "64 GB",
@@ -557,7 +557,7 @@
     },
     {
       "id": "gear-geometry-set",
-      "categoryId": "study-gear",
+      "categoryId": "7",
       "name": "Ruler & Protractor Set",
       "label": "Study gear",
       "quantity": "2 pieces",
@@ -575,7 +575,7 @@
     },
     {
       "id": "btl-steel-bottle",
-      "categoryId": "bottles",
+      "categoryId": "8",
       "name": "Steel Water Bottle",
       "label": "Bottles",
       "quantity": "1 L",
@@ -592,7 +592,7 @@
     },
     {
       "id": "btl-coffee-flask",
-      "categoryId": "bottles",
+      "categoryId": "8",
       "name": "Insulated Coffee Flask",
       "label": "Bottles",
       "quantity": "500 ml",
@@ -610,7 +610,7 @@
     },
     {
       "id": "btl-glass-bottle",
-      "categoryId": "bottles",
+      "categoryId": "8",
       "name": "Glass Water Bottle",
       "label": "Bottles",
       "quantity": "750 ml",
@@ -626,7 +626,7 @@
     },
     {
       "id": "btl-shaker",
-      "categoryId": "bottles",
+      "categoryId": "8",
       "name": "Gym Shaker Bottle",
       "label": "Bottles",
       "quantity": "600 ml",
@@ -643,7 +643,7 @@
     },
     {
       "id": "btl-coffee-mug",
-      "categoryId": "bottles",
+      "categoryId": "8",
       "name": "Ceramic Coffee Mug",
       "label": "Bottles",
       "quantity": "350 ml",
@@ -660,7 +660,7 @@
     },
     {
       "id": "btl-travel-tumbler",
-      "categoryId": "bottles",
+      "categoryId": "8",
       "name": "Travel Tumbler",
       "label": "Bottles",
       "quantity": "450 ml",
@@ -677,7 +677,7 @@
     },
     {
       "id": "room-extension-board",
-      "categoryId": "room-essentials",
+      "categoryId": "9",
       "name": "Extension Board, 4 Sockets",
       "label": "Room",
       "quantity": "1.5 m cord",
@@ -695,7 +695,7 @@
     },
     {
       "id": "room-hangers",
-      "categoryId": "room-essentials",
+      "categoryId": "9",
       "name": "Wooden Clothes Hangers",
       "label": "Room",
       "quantity": "Pack of 4",
@@ -712,7 +712,7 @@
     },
     {
       "id": "room-cork-board",
-      "categoryId": "room-essentials",
+      "categoryId": "9",
       "name": "Cork Pin-up Board",
       "label": "Room",
       "quantity": "45 x 60 cm",
@@ -729,7 +729,7 @@
     },
     {
       "id": "room-pillow",
-      "categoryId": "room-essentials",
+      "categoryId": "9",
       "name": "Soft Bed Pillow",
       "label": "Room",
       "quantity": "1 piece",
@@ -746,7 +746,7 @@
     },
     {
       "id": "room-fairy-lights",
-      "categoryId": "room-essentials",
+      "categoryId": "9",
       "name": "Warm Fairy Lights",
       "label": "Room",
       "quantity": "5 m",
@@ -763,7 +763,7 @@
     },
     {
       "id": "room-alarm-clock",
-      "categoryId": "room-essentials",
+      "categoryId": "9",
       "name": "Twin-Bell Alarm Clock",
       "label": "Room",
       "quantity": "1 unit",
@@ -780,7 +780,7 @@
     },
     {
       "id": "care-pears-soap",
-      "categoryId": "personal-care",
+      "categoryId": "10",
       "name": "Oil-Clear Glow Soap",
       "label": "Pears",
       "quantity": "75 g",
@@ -797,7 +797,7 @@
     },
     {
       "id": "care-clinic-plus",
-      "categoryId": "personal-care",
+      "categoryId": "10",
       "name": "Strong & Long Shampoo",
       "label": "Clinic Plus",
       "quantity": "80 ml",
@@ -814,7 +814,7 @@
     },
     {
       "id": "care-himalaya-face-wash",
-      "categoryId": "personal-care",
+      "categoryId": "10",
       "name": "Oil Clear Lemon Face Wash",
       "label": "Himalaya",
       "quantity": "50 ml",
@@ -831,7 +831,7 @@
     },
     {
       "id": "care-dettol-soap",
-      "categoryId": "personal-care",
+      "categoryId": "10",
       "name": "Original Germ Protection Soap",
       "label": "Dettol",
       "quantity": "100 g",
@@ -848,7 +848,7 @@
     },
     {
       "id": "clean-surf-easy-wash",
-      "categoryId": "laundry",
+      "categoryId": "11",
       "name": "Easy Wash Detergent Powder",
       "label": "Surf Excel",
       "quantity": "500 g",
@@ -865,7 +865,7 @@
     },
     {
       "id": "clean-surf-matic",
-      "categoryId": "laundry",
+      "categoryId": "11",
       "name": "Matic Front Load Liquid",
       "label": "Surf Excel",
       "quantity": "1 L",
@@ -882,7 +882,7 @@
     },
     {
       "id": "clean-rin-liquid",
-      "categoryId": "laundry",
+      "categoryId": "11",
       "name": "Rin Liquid Detergent",
       "label": "Rin",
       "quantity": "500 ml",
@@ -899,7 +899,7 @@
     },
     {
       "id": "clean-vim-gel",
-      "categoryId": "laundry",
+      "categoryId": "11",
       "name": "Vim Dishwash Liquid Gel",
       "label": "Vim",
       "quantity": "140 ml",
@@ -916,7 +916,7 @@
     },
     {
       "id": "clean-lizol",
-      "categoryId": "laundry",
+      "categoryId": "11",
       "name": "Lizol Floor Cleaner",
       "label": "Lizol",
       "quantity": "750 ml",

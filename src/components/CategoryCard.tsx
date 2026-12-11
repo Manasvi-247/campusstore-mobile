@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Palette, ThemeColors } from '@/constants/palette';
-import { Category } from '@/data/categories';
+import type { Category } from '@/types/category';
 import { useAppTheme } from '@/theme/AppTheme';
 
 type CategoryCardProps = {

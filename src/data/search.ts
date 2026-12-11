@@ -1,4 +1,4 @@
-import { Category } from './categories';
+import type { Category } from '@/types/category';
 import { CatalogProduct } from './catalog';
 
 function score(product: CatalogProduct, query: string) {

@@ -10,7 +10,7 @@ export type Product = {
 export const products: Product[] = [
   {
     id: 'snk-maggi',
-    categoryId: 'snacks',
+    categoryId: '4',
     name: '2-Minute Masala Noodles',
     price: 14,
     quantity: '70 g',
@@ -19,7 +19,7 @@ export const products: Product[] = [
   },
   {
     id: 'snk-parle-g',
-    categoryId: 'snacks',
+    categoryId: '4',
     name: 'Glucose Biscuits',
     price: 5,
     quantity: '45 g',
@@ -28,7 +28,7 @@ export const products: Product[] = [
   },
   {
     id: 'snk-lays-magic-masala',
-    categoryId: 'snacks',
+    categoryId: '4',
     name: 'India\'s Magic Masala',
     price: 40,
     quantity: '90 g',
@@ -37,7 +37,7 @@ export const products: Product[] = [
   },
   {
     id: 'snk-dairy-milk',
-    categoryId: 'snacks',
+    categoryId: '4',
     name: 'Dairy Milk Chocolate',
     price: 10,
     quantity: '13.2 g',
@@ -46,7 +46,7 @@ export const products: Product[] = [
   },
   {
     id: 'snk-mad-angles',
-    categoryId: 'snacks',
+    categoryId: '4',
     name: 'Mad Angles Achaari Masti',
     price: 20,
     quantity: '30 g',
@@ -55,7 +55,7 @@ export const products: Product[] = [
   },
   {
     id: 'snk-good-day',
-    categoryId: 'snacks',
+    categoryId: '4',
     name: 'Good Day Cashew Cookies',
     price: 20,
     quantity: '75 g',
@@ -64,7 +64,7 @@ export const products: Product[] = [
   },
   {
     id: 'snk-aloo-bhujia',
-    categoryId: 'snacks',
+    categoryId: '4',
     name: 'Aloo Bhujia',
     price: 55,
     quantity: '200 g',
@@ -73,7 +73,7 @@ export const products: Product[] = [
   },
   {
     id: 'snk-hide-and-seek',
-    categoryId: 'snacks',
+    categoryId: '4',
     name: 'Hide & Seek Choco Chip',
     price: 30,
     quantity: '100 g',
@@ -82,7 +82,7 @@ export const products: Product[] = [
   },
   {
     id: 'snk-kitkat',
-    categoryId: 'snacks',
+    categoryId: '4',
     name: 'KitKat Wafer Bar',
     price: 20,
     quantity: '22.1 g',
@@ -91,7 +91,7 @@ export const products: Product[] = [
   },
   {
     id: 'snk-marie-gold',
-    categoryId: 'snacks',
+    categoryId: '4',
     name: 'Marie Gold Biscuits',
     price: 10,
     quantity: '68 g',
@@ -100,7 +100,7 @@ export const products: Product[] = [
   },
   {
     id: 'snk-dark-fantasy',
-    categoryId: 'snacks',
+    categoryId: '4',
     name: 'Dark Fantasy Choco Fills',
     price: 40,
     quantity: '75 g',
@@ -109,7 +109,7 @@ export const products: Product[] = [
   },
   {
     id: 'drk-amul-kool',
-    categoryId: 'drinks',
+    categoryId: '5',
     name: 'Kool Kesar Milk',
     price: 25,
     quantity: '180 ml',
@@ -118,7 +118,7 @@ export const products: Product[] = [
   },
   {
     id: 'drk-nescafe-classic',
-    categoryId: 'drinks',
+    categoryId: '5',
     name: 'Classic Instant Coffee',
     price: 175,
     quantity: '45 g',
@@ -127,7 +127,7 @@ export const products: Product[] = [
   },
   {
     id: 'drk-frooti',
-    categoryId: 'drinks',
+    categoryId: '5',
     name: 'Frooti Mango Drink',
     price: 10,
     quantity: '150 ml',
@@ -136,7 +136,7 @@ export const products: Product[] = [
   },
   {
     id: 'drk-bisleri',
-    categoryId: 'drinks',
+    categoryId: '5',
     name: 'Packaged Drinking Water',
     price: 30,
     quantity: '2 L',
@@ -145,7 +145,7 @@ export const products: Product[] = [
   },
   {
     id: 'drk-coca-cola',
-    categoryId: 'drinks',
+    categoryId: '5',
     name: 'Coca-Cola',
     price: 20,
     quantity: '250 ml',
@@ -154,7 +154,7 @@ export const products: Product[] = [
   },
   {
     id: 'drk-tata-tea-gold',
-    categoryId: 'drinks',
+    categoryId: '5',
     name: 'Tata Tea Gold',
     price: 299,
     quantity: '500 g',
@@ -163,7 +163,7 @@ export const products: Product[] = [
   },
   {
     id: 'sta-spiral-notebook',
-    categoryId: 'stationery',
+    categoryId: '6',
     name: 'Spiral Notebook, A5 Ruled',
     price: 60,
     quantity: '200 pages',
@@ -172,7 +172,7 @@ export const products: Product[] = [
   },
   {
     id: 'sta-ballpoint-pen',
-    categoryId: 'stationery',
+    categoryId: '6',
     name: 'Ballpoint Pen',
     price: 25,
     quantity: '1 pen',
@@ -181,7 +181,7 @@ export const products: Product[] = [
   },
   {
     id: 'sta-highlighter',
-    categoryId: 'stationery',
+    categoryId: '6',
     name: 'Neon Highlighter',
     price: 45,
     quantity: '1 pen',
@@ -190,7 +190,7 @@ export const products: Product[] = [
   },
   {
     id: 'sta-sticky-notes',
-    categoryId: 'stationery',
+    categoryId: '6',
     name: 'Sticky Notes, Yellow',
     price: 45,
     quantity: '100 sheets',
@@ -199,7 +199,7 @@ export const products: Product[] = [
   },
   {
     id: 'sta-hb-pencils',
-    categoryId: 'stationery',
+    categoryId: '6',
     name: 'HB Pencils',
     price: 40,
     quantity: 'Pack of 10',
@@ -208,7 +208,7 @@ export const products: Product[] = [
   },
   {
     id: 'sta-scissors',
-    categoryId: 'stationery',
+    categoryId: '6',
     name: 'Steel Scissors',
     price: 75,
     quantity: '1 pair',
@@ -217,7 +217,7 @@ export const products: Product[] = [
   },
   {
     id: 'sta-file-folders',
-    categoryId: 'stationery',
+    categoryId: '6',
     name: 'Pastel File Folders',
     price: 120,
     quantity: 'Set of 3',
@@ -226,7 +226,7 @@ export const products: Product[] = [
   },
   {
     id: 'gear-wireless-headphones',
-    categoryId: 'study-gear',
+    categoryId: '7',
     name: 'Wireless Headphones',
     price: 1299,
     quantity: '1 unit',
@@ -235,7 +235,7 @@ export const products: Product[] = [
   },
   {
     id: 'gear-calculator',
-    categoryId: 'study-gear',
+    categoryId: '7',
     name: 'Scientific Calculator',
     price: 650,
     quantity: '1 unit',
@@ -244,7 +244,7 @@ export const products: Product[] = [
   },
   {
     id: 'gear-desk-lamp',
-    categoryId: 'study-gear',
+    categoryId: '7',
     name: 'Desk Lamp, Adjustable Arm',
     price: 499,
     quantity: '1 unit',
@@ -253,7 +253,7 @@ export const products: Product[] = [
   },
   {
     id: 'gear-backpack',
-    categoryId: 'study-gear',
+    categoryId: '7',
     name: 'College Backpack',
     price: 899,
     quantity: '25 L',
@@ -262,7 +262,7 @@ export const products: Product[] = [
   },
   {
     id: 'gear-usb-drive',
-    categoryId: 'study-gear',
+    categoryId: '7',
     name: 'USB Flash Drive',
     price: 349,
     quantity: '64 GB',
@@ -271,7 +271,7 @@ export const products: Product[] = [
   },
   {
     id: 'gear-geometry-set',
-    categoryId: 'study-gear',
+    categoryId: '7',
     name: 'Ruler & Protractor Set',
     price: 80,
     quantity: '2 pieces',
@@ -280,7 +280,7 @@ export const products: Product[] = [
   },
   {
     id: 'btl-steel-bottle',
-    categoryId: 'bottles',
+    categoryId: '8',
     name: 'Steel Water Bottle',
     price: 349,
     quantity: '1 L',
@@ -289,7 +289,7 @@ export const products: Product[] = [
   },
   {
     id: 'btl-coffee-flask',
-    categoryId: 'bottles',
+    categoryId: '8',
     name: 'Insulated Coffee Flask',
     price: 425,
     quantity: '500 ml',
@@ -298,7 +298,7 @@ export const products: Product[] = [
   },
   {
     id: 'btl-glass-bottle',
-    categoryId: 'bottles',
+    categoryId: '8',
     name: 'Glass Water Bottle',
     price: 199,
     quantity: '750 ml',
@@ -307,7 +307,7 @@ export const products: Product[] = [
   },
   {
     id: 'btl-shaker',
-    categoryId: 'bottles',
+    categoryId: '8',
     name: 'Gym Shaker Bottle',
     price: 249,
     quantity: '600 ml',
@@ -316,7 +316,7 @@ export const products: Product[] = [
   },
   {
     id: 'btl-coffee-mug',
-    categoryId: 'bottles',
+    categoryId: '8',
     name: 'Ceramic Coffee Mug',
     price: 149,
     quantity: '350 ml',
@@ -325,7 +325,7 @@ export const products: Product[] = [
   },
   {
     id: 'btl-travel-tumbler',
-    categoryId: 'bottles',
+    categoryId: '8',
     name: 'Travel Tumbler',
     price: 299,
     quantity: '450 ml',
@@ -334,7 +334,7 @@ export const products: Product[] = [
   },
   {
     id: 'room-extension-board',
-    categoryId: 'room-essentials',
+    categoryId: '9',
     name: 'Extension Board, 4 Sockets',
     price: 399,
     quantity: '1.5 m cord',
@@ -343,7 +343,7 @@ export const products: Product[] = [
   },
   {
     id: 'room-hangers',
-    categoryId: 'room-essentials',
+    categoryId: '9',
     name: 'Wooden Clothes Hangers',
     price: 180,
     quantity: 'Pack of 4',
@@ -352,7 +352,7 @@ export const products: Product[] = [
   },
   {
     id: 'room-cork-board',
-    categoryId: 'room-essentials',
+    categoryId: '9',
     name: 'Cork Pin-up Board',
     price: 250,
     quantity: '45 x 60 cm',
@@ -361,7 +361,7 @@ export const products: Product[] = [
   },
   {
     id: 'room-pillow',
-    categoryId: 'room-essentials',
+    categoryId: '9',
     name: 'Soft Bed Pillow',
     price: 349,
     quantity: '1 piece',
@@ -370,7 +370,7 @@ export const products: Product[] = [
   },
   {
     id: 'room-fairy-lights',
-    categoryId: 'room-essentials',
+    categoryId: '9',
     name: 'Warm Fairy Lights',
     price: 199,
     quantity: '5 m',
@@ -379,7 +379,7 @@ export const products: Product[] = [
   },
   {
     id: 'room-alarm-clock',
-    categoryId: 'room-essentials',
+    categoryId: '9',
     name: 'Twin-Bell Alarm Clock',
     price: 279,
     quantity: '1 unit',
@@ -388,7 +388,7 @@ export const products: Product[] = [
   },
   {
     id: 'care-pears-soap',
-    categoryId: 'personal-care',
+    categoryId: '10',
     name: 'Oil-Clear Glow Soap',
     price: 55,
     quantity: '75 g',
@@ -397,7 +397,7 @@ export const products: Product[] = [
   },
   {
     id: 'care-clinic-plus',
-    categoryId: 'personal-care',
+    categoryId: '10',
     name: 'Strong & Long Shampoo',
     price: 62,
     quantity: '80 ml',
@@ -406,7 +406,7 @@ export const products: Product[] = [
   },
   {
     id: 'care-himalaya-face-wash',
-    categoryId: 'personal-care',
+    categoryId: '10',
     name: 'Oil Clear Lemon Face Wash',
     price: 80,
     quantity: '50 ml',
@@ -415,7 +415,7 @@ export const products: Product[] = [
   },
   {
     id: 'care-dettol-soap',
-    categoryId: 'personal-care',
+    categoryId: '10',
     name: 'Original Germ Protection Soap',
     price: 48,
     quantity: '100 g',
@@ -424,7 +424,7 @@ export const products: Product[] = [
   },
   {
     id: 'clean-surf-easy-wash',
-    categoryId: 'laundry',
+    categoryId: '11',
     name: 'Easy Wash Detergent Powder',
     price: 70,
     quantity: '500 g',
@@ -433,7 +433,7 @@ export const products: Product[] = [
   },
   {
     id: 'clean-surf-matic',
-    categoryId: 'laundry',
+    categoryId: '11',
     name: 'Matic Front Load Liquid',
     price: 249,
     quantity: '1 L',
@@ -442,7 +442,7 @@ export const products: Product[] = [
   },
   {
     id: 'clean-rin-liquid',
-    categoryId: 'laundry',
+    categoryId: '11',
     name: 'Rin Liquid Detergent',
     price: 99,
     quantity: '500 ml',
@@ -451,7 +451,7 @@ export const products: Product[] = [
   },
   {
     id: 'clean-vim-gel',
-    categoryId: 'laundry',
+    categoryId: '11',
     name: 'Vim Dishwash Liquid Gel',
     price: 30,
     quantity: '140 ml',
@@ -460,7 +460,7 @@ export const products: Product[] = [
   },
   {
     id: 'clean-lizol',
-    categoryId: 'laundry',
+    categoryId: '11',
     name: 'Lizol Floor Cleaner',
     price: 199,
     quantity: '750 ml',

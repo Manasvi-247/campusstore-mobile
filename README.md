@@ -9,7 +9,7 @@ A campus essentials browsing app for students at Uniworld 1 & 2, Electronic City
 ![Expo](https://img.shields.io/badge/Expo-58-181818?style=for-the-badge&logo=expo&logoColor=D8FF54)
 ![React Native](https://img.shields.io/badge/React%20Native-0.88-181818?style=for-the-badge&logo=react&logoColor=C575F8)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-181818?style=for-the-badge&logo=typescript&logoColor=D8FF54)
-![Milestone](https://img.shields.io/badge/Milestone-8%20of%2010-C575F8?style=for-the-badge)
+![Milestone](https://img.shields.io/badge/Milestone-9%20of%2010-C575F8?style=for-the-badge)
 
 </div>
 
@@ -50,6 +50,7 @@ Each video is under 45 seconds, recorded from the code at that assignment's tag.
 | A3 | [a3-demo.mp4](docs/demos/a3-demo.mp4) | Stack and tabs structure, `router.push` to `/category/[id]`, header title, Category not found, Back, catalog API request |
 | A4 | [a4-demo.mp4](docs/demos/a4-demo.mp4) | Runs natively on Android in Expo Go: Metro bundling, `Product` type, `ProductCard` props, `products.filter`, `ScrollView` + `map`, native ADD alert, per aisle products |
 | A5 | [a5-demo.mp4](docs/demos/a5-demo.mp4) | Runs natively on Android in Expo Go: two column `FlatList` code, odd last card, native ADD alert, `ListEmptyComponent`, Category not found, final project tree |
+| A9 | [a9-demo.mp4](docs/demos/a9-demo.mp4) | Web build at phone size: `utils/supabase.ts`, `.env.example` and the one category request, live categories, `useEffect` fetch code, `/category/11` navigation, a category renamed in Supabase, error card with Try again, empty state |
 
 On the web build, `Alert.alert` does nothing, so the app uses `window.alert`. Browser dialogs cannot be screen recorded, so the A2 video draws that alert's text as an on-screen dialog.
 
@@ -248,10 +249,47 @@ POST   /products                         401  42501 permission denied
 DELETE /category?id=eq.6                 401  42501 permission denied
 ```
 
+### Assignment 9: Live categories on Home
+
+Home now loads its categories from Supabase instead of a bundled array. The campus admin can rename a category or change its photo in the database, and the app shows it the next time Home mounts, with no code change or rebuild.
+
+- **SDK client:** [`utils/supabase.ts`](utils/supabase.ts) builds the client from `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (the publishable key only). If either is missing it exports `null` plus a readable message instead of crashing.
+- **Environment:** the real values live in `.env`, which git ignores. [`.env.example`](.env.example) has the same names with empty values.
+- **Typed model:** `Category` moved to [`src/types/category.ts`](src/types/category.ts). Database IDs are numbers, so they are converted with `String(item.id)` to match Expo Router's string params.
+- **Fetching:** `useEffect` runs once per mount and asks only for `select('id,name,image')`, ordered by `id`. An `active` flag ignores a response that arrives after Home unmounts.
+- **States:** a spinner while loading, an error card with the reason (and Try again), a "No categories yet" card for an empty table, and the usual `CategoryCard` grid when data arrives. There is no silent fallback to local data.
+- **Kept as before:** search with the clear button and preview, tabs, theme toggle, and navigation to `/category/[id]`.
+
+<p>
+  <img src="docs/screenshots/a9-home-live.png" alt="Home with live categories from Supabase" width="32%" />
+  <img src="docs/screenshots/a9-home-loading.png" alt="Loading categories" width="32%" />
+  <img src="docs/screenshots/a9-home-error.png" alt="Request error card" width="32%" />
+</p>
+<p>
+  <img src="docs/screenshots/a9-home-offline.png" alt="Network error card" width="32%" />
+  <img src="docs/screenshots/a9-home-empty.png" alt="Empty catalogue card" width="32%" />
+  <img src="docs/screenshots/a9-home-noconfig.png" alt="Missing configuration message" width="32%" />
+</p>
+
+**How each state was tested**
+
+| Case | How | Result |
+| --- | --- | --- |
+| Live data | Normal run against my Supabase project | 8 cards; one request: `GET /rest/v1/category?select=id,name,image&order=id.asc` |
+| Loading | Category request held back for 20 s | spinner and "Loading categories" |
+| Request error | Category request answered with `401 permission denied` | error card shows the database message |
+| Network error | Category request blocked | the SDK retries 3 times, then "Cannot reach CampusStore right now" |
+| Empty catalogue | Category request answered with `[]` (controlled response, database untouched) | "No categories yet" |
+| Missing config | Web build with both env values blank | readable setup message, no crash, no retry button |
+| Database edit | Renamed Hostel Room to Hostel Room Essentials in the SQL Editor, reloaded Home, then renamed it back | Home showed the new name with no code change ([screenshot](docs/screenshots/a9-home-renamed.png)) |
+| Navigation | Tapping live cards | `/category/4` (11 products), `/category/6` (7), `/category/11` (5); `/category/999` still shows "Category not found" |
+
+**Temporary limitation (until A10):** the category screen still reads its name and products from the local A5 arrays. To keep it working with real database IDs, the local records now use the seeded IDs (`'4'` for Late Night Snacks through `'11'` for Laundry & Cleaning) instead of slugs like `'snacks'`. A10 removes those local files completely.
+
 ## TypeScript models
 
 ```ts
-// src/data/categories.ts
+// src/types/category.ts
 export type Category = {
   id: string;
   name: string;
@@ -261,7 +299,7 @@ export type Category = {
 // src/data/products.ts
 export type Product = {
   id: string;
-  categoryId: string; // matches Category.id
+  categoryId: string; // matches Category.id, a database ID such as '4' until A10
   name: string;
   price: number; // ₹ is added only in the UI
   quantity: string;
@@ -355,13 +393,15 @@ src/
     SearchResults.tsx  debounced search results
     ProductCard.tsx    reusable product card with ADD
   data/
-    categories.ts      Category type and campus categories
+    categories.ts      local A5 categories, Category page only until A10
     products.ts        Product type and campus products
     catalog.ts         Product type, catalog API URL
     search.ts          product search and ranking
   hooks/
     use-catalog.ts     loads the catalog API with fallback
     use-debounced-value.ts
+  types/
+    category.ts        Category type shared by Home and cards
   utils/
     notify.ts          alert helper for phone and web
   constants/
@@ -372,6 +412,8 @@ assets/images/stickers/  cat stickers
 docs/
   screenshots/
 db.json                categories and products
+utils/
+  supabase.ts          Supabase client from EXPO_PUBLIC env values
 database/
   schema.sql           Supabase tables, keys, constraints, RLS
   seed.sql             8 categories and 50 products, safe to re-run
@@ -392,7 +434,7 @@ database/
 - [x] **A6** Supabase schema with constraints and RLS
 - [x] **A7** Seed data and SQL queries
 - [x] **A8** Read-only Data API, tested in Postman
-- [ ] **A9** Live categories on Home
+- [x] **A9** Live categories on Home
 - [ ] **A10** Live products on category pages
 
 ## Image credits

@@ -1,5 +1,5 @@
 import db from '../../db.json';
-import { Category } from './categories';
+import type { Category } from '@/types/category';
 import { Product } from './products';
 
 export type CatalogProduct = Product & {

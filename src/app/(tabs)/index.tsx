@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Image,
   Pressable,
   ScrollView,
@@ -18,10 +19,11 @@ import SearchResults from '@/components/SearchResults';
 import TrendingStrip from '@/components/TrendingStrip';
 import { Palette, ThemeColors } from '@/constants/palette';
 import { CatalogProduct } from '@/data/catalog';
-import { categories, Category } from '@/data/categories';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import type { Category } from '@/types/category';
 import { useAppTheme } from '@/theme/AppTheme';
+import { supabase, supabaseConfigError } from '../../../utils/supabase';
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -34,6 +36,44 @@ export default function HomeScreen() {
   const { catalog, isLive } = useCatalog();
   const [selectedProduct, setSelectedProduct] = useState<CatalogProduct | null>(null);
   const router = useRouter();
+  const [categoryList, setCategoryList] = useState<Category[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(supabase !== null);
+  const [categoriesError, setCategoriesError] = useState(supabaseConfigError);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    if (!supabase) return;
+
+    let active = true;
+    supabase
+      .from('category')
+      .select('id,name,image')
+      .order('id')
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          const offline = /failed to fetch|network request failed/i.test(error.message);
+          setCategoriesError(
+            offline ? 'Cannot reach CampusStore right now. Check your internet connection.' : error.message,
+          );
+          setCategoryList([]);
+        } else {
+          setCategoriesError('');
+          setCategoryList((data ?? []).map((item) => ({ ...item, id: String(item.id) })));
+        }
+        setCategoriesLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  const retryCategories = () => {
+    setCategoriesLoading(true);
+    setCategoriesError('');
+    setReloadKey((key) => key + 1);
+  };
 
   const handleCategoryPress = (category: Category) => {
     router.push({ pathname: '/category/[id]', params: { id: category.id } });
@@ -192,11 +232,50 @@ export default function HomeScreen() {
           that make your hostel feel like home.
         </Text>
 
-        <View style={styles.categoryGrid}>
-          {categories.map((category) => (
-            <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
-          ))}
-        </View>
+        {categoriesLoading ? (
+          <View style={styles.stateCard}>
+            <ActivityIndicator color={Palette.purple} size="large" />
+            <Text style={styles.stateTitle}>Loading categories</Text>
+            <Text style={styles.stateText}>Fetching the latest aisles from CampusStore.</Text>
+          </View>
+        ) : categoriesError ? (
+          <View style={styles.stateCard}>
+            <Image
+              source={require('@/assets/images/stickers/cat-question.png')}
+              style={styles.stateCat}
+              resizeMode="contain"
+              accessibilityLabel="Confused cat sticker"
+            />
+            <Text style={styles.stateTitle}>Could not load categories</Text>
+            <Text style={styles.stateText}>{categoriesError}</Text>
+            {supabase && (
+              <Pressable
+                style={styles.retryButton}
+                onPress={retryCategories}
+                accessibilityRole="button"
+                accessibilityLabel="Try loading categories again">
+                <Text style={styles.retryText}>Try again</Text>
+              </Pressable>
+            )}
+          </View>
+        ) : categoryList.length === 0 ? (
+          <View style={styles.stateCard}>
+            <Image
+              source={require('@/assets/images/stickers/cat-watch.png')}
+              style={styles.stateCat}
+              resizeMode="contain"
+              accessibilityLabel="Cat pointing at a watch sticker"
+            />
+            <Text style={styles.stateTitle}>No categories yet</Text>
+            <Text style={styles.stateText}>The campus store is restocking. Check back soon.</Text>
+          </View>
+        ) : (
+          <View style={styles.categoryGrid}>
+            {categoryList.map((category) => (
+              <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
+            ))}
+          </View>
+        )}
 
         <View style={styles.promoCard}>
           <View style={styles.promoTextBlock}>
@@ -593,6 +672,47 @@ const createStyles = (colors: ThemeColors) =>
       flexWrap: 'wrap',
       justifyContent: 'space-between',
       marginTop: 18,
+    },
+    stateCard: {
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: 24,
+      paddingVertical: 28,
+      paddingHorizontal: 20,
+      marginTop: 18,
+      marginBottom: 18,
+    },
+    stateCat: {
+      width: 110,
+      height: 100,
+    },
+    stateTitle: {
+      color: colors.text,
+      fontSize: 18,
+      fontWeight: '900',
+      marginTop: 12,
+      textAlign: 'center',
+    },
+    stateText: {
+      color: colors.textMuted,
+      fontSize: 14,
+      lineHeight: 20,
+      marginTop: 6,
+      textAlign: 'center',
+    },
+    retryButton: {
+      backgroundColor: Palette.lime,
+      borderRadius: 999,
+      paddingVertical: 10,
+      paddingHorizontal: 22,
+      marginTop: 16,
+    },
+    retryText: {
+      color: Palette.ink,
+      fontSize: 14,
+      fontWeight: '900',
     },
     promoCard: {
       flexDirection: 'row',
